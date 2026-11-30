@@ -1,0 +1,35 @@
+duong_dan:
+  du_lieu_tho: "data/raw"
+  du_lieu_trung_gian: "data/interim"
+  du_lieu_sach: "data/processed"
+  ket_qua_bang: "ket_qua/bang"
+  ket_qua_hinh: "ket_qua/hinh"
+  tom_tat: "ket_qua/tom_tat.json"
+  nhat_ky: "ket_qua/nhat_ky.log"
+
+du_lieu:
+  mau_tep_openalex: "openalex_ai_works_*.json"
+  mau_tep_sjr: "scimagojr_*.csv"
+  nam_bat_dau: 2018
+  nam_ket_thuc: 2025
+  giai_doan:
+    truoc: [2018, 2021]
+    sau: [2022, 2025]
+
+phan_tich:
+  so_bai_toi_thieu: 50
+  top_n: 15
+  so_phan_vi_sjr: 4
+  loai_nam_2025_khi_kiem_chung: true
+  nhom_phan_hang:
+    - "Q1"
+    - "Q2"
+    - "Q3"
+    - "Q4"
+    - "No_Rank"
+    - "Independence"
+    - "Unknown"
+
+he_thong:
+  seed: 20262
+  dpi: 150
