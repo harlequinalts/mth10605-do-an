@@ -1,27 +1,27 @@
-duong_dan:
-  du_lieu_tho: "data/raw"
-  du_lieu_trung_gian: "data/interim"
-  du_lieu_sach: "data/processed"
-  ket_qua_bang: "ket_qua/bang"
-  ket_qua_hinh: "ket_qua/hinh"
-  tom_tat: "ket_qua/tom_tat.json"
-  nhat_ky: "ket_qua/nhat_ky.log"
+DUONG_DAN:
+  DU_LIEU_THO: "data/raw"
+  DU_LIEU_TRUNG_GIAN: "data/interim"
+  DU_LIEU_SACH: "data/processed"
+  KET_QUA_BANG: "ket_qua/bang"
+  KET_QUA_HINH: "ket_qua/hinh"
+  TOM_TAT: "ket_qua/tom_tat.json"
+  NHAT_KY: "ket_qua/nhat_ky.log"
 
-du_lieu:
-  mau_tep_openalex: "openalex_ai_works_*.json"
-  mau_tep_sjr: "scimagojr_*.csv"
-  nam_bat_dau: 2018
-  nam_ket_thuc: 2025
-  giai_doan:
-    truoc: [2018, 2021]
-    sau: [2022, 2025]
+DU_LIEU:
+  MAU_TEP_OPENALEX: "openalex_ai_works_*.json"
+  MAU_TEP_SJR: "scimagojr_*.csv"
+  NAM_BAT_DAU: 2018
+  NAM_KET_THUC: 2025
+  GIAI_DOAN:
+    TRUOC: [2018, 2021]
+    SAU: [2022, 2025]
 
-phan_tich:
-  so_bai_toi_thieu: 50
-  top_n: 15
-  so_phan_vi_sjr: 4
-  loai_nam_2025_khi_kiem_chung: true
-  nhom_phan_hang:
+PHAN_TICH:
+  SO_BAI_TOI_THIEU: 50
+  TOP_N: 15
+  SO_PHAN_VI_SJR: 4
+  LOAI_NAM_2025_KHI_KIEM_CHUNG: true
+  NHOM_PHAN_HANG:
     - "Q1"
     - "Q2"
     - "Q3"
@@ -30,6 +30,6 @@ phan_tich:
     - "Independence"
     - "Unknown"
 
-he_thong:
-  seed: 20262
-  dpi: 150
+HE_THONG:
+  SEED: 20262
+  DPI: 150
