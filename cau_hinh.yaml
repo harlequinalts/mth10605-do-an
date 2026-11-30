@@ -1,0 +1,35 @@
+DUONG_DAN:
+  DU_LIEU_THO: "data/raw"
+  DU_LIEU_TRUNG_GIAN: "data/interim"
+  DU_LIEU_SACH: "data/processed"
+  KET_QUA_BANG: "ket_qua/bang"
+  KET_QUA_HINH: "ket_qua/hinh"
+  TOM_TAT: "ket_qua/tom_tat.json"
+  NHAT_KY: "ket_qua/nhat_ky.log"
+
+DU_LIEU:
+  MAU_TEP_OPENALEX: "openalex_ai_works_*.json"
+  MAU_TEP_SJR: "scimagojr_*.csv"
+  NAM_BAT_DAU: 2018
+  NAM_KET_THUC: 2025
+  GIAI_DOAN:
+    TRUOC: [2018, 2021]
+    SAU: [2022, 2025]
+
+PHAN_TICH:
+  SO_BAI_TOI_THIEU: 50
+  TOP_N: 15
+  SO_PHAN_VI_SJR: 4
+  LOAI_NAM_2025_KHI_KIEM_CHUNG: true
+  NHOM_PHAN_HANG:
+    - "Q1"
+    - "Q2"
+    - "Q3"
+    - "Q4"
+    - "No_Rank"
+    - "Independence"
+    - "Unknown"
+
+HE_THONG:
+  SEED: 20262
+  DPI: 150
