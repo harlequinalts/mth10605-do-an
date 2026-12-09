@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 @dataclass
-class CauHinh:
+class CauHinhBieuDo:
     """Lớp lưu trữ cấu hình chung cho việc vẽ biểu đồ."""
     dpi: int = 150
     kich_thuoc_hinh: tuple[int, int] = (10, 6)
