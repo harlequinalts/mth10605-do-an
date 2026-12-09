@@ -1,10 +1,6 @@
 du_an:
   nhom: "23"
-  thanh_vien:
-    - "25280115"
-    - "25280099"
-    - "25280094"
-    - "25280126"
+  thanh_vien: ["25280126", "25280099", "25280115", "25280094"]
   cau_hoi: >-
     Trong giai doan 2018-2025, chi so trich dan chuan hoa theo chu de-nam (FWCI)
     cua bai bao AI hop tac quoc te (k >= 2) cao hon bai noi dia (k = 1) bao nhieu
@@ -12,10 +8,10 @@ du_an:
     cua uy tin tap chi (cung phan hang Q1-Q4 va cung phan vi diem SJR) tren ba nhanh
     chu de AI va cac quoc gia dan dau?
   nguon_du_lieu:
-    - ten: "OpenAlex AI Works"
+    - ten: "OpenAlex AI Works (2018-2025)"
       loai: "json"
       khoa_mau_tep: "mau_tep_openalex"
-    - ten: "SCImago Journal Rank"
+    - ten: "SCImago Journal Rank (2018-2025)"
       loai: "csv"
       khoa_mau_tep: "mau_tep_sjr"
 
@@ -29,9 +25,7 @@ duong_dan:
   nhat_ky: "ket_qua/nhat_ky.log"
 
 tep:
-  trung_gian:
-    openalex: "openalex_tho.parquet"
-    sjr: "sjr_tho.parquet"
+  trung_gian: {openalex: "openalex_tho.parquet", sjr: "sjr_tho.parquet"}
   sach:
     works: "works_sach.parquet"
     work_country: "work_country_sach.parquet"
@@ -52,8 +46,6 @@ du_lieu:
   mau_tep_sjr: "scimagojr_*.csv"
   ky_tu_phan_cach_sjr: ";"
   ma_hoa_sjr: "utf-8-sig"
-  nam_bat_dau: 2018
-  nam_ket_thuc: 2025
   giai_doan:
     truoc: [2018, 2021]
     sau: [2022, 2025]
@@ -72,15 +64,7 @@ cot:
     - "cited_by_count"
     - "authorships"
   openalex_khong_toan_null:
-    - "id"
-    - "publication_year"
-    - "publication_date"
-    - "primary_topic_id"
-    - "primary_topic_name"
-    - "cited_by_count"
-  openalex_cot_json:
-    - "issn"
-    - "authorships"
+    ["id", "publication_year", "publication_date", "primary_topic_id", "primary_topic_name", "cited_by_count"]
   sjr_bat_buoc:
     - "Rank"
     - "Sourceid"
@@ -94,38 +78,7 @@ cot:
     - "SJR Best Quartile"
     - "H index"
     - "Citations / Doc. (2years)"
-  sjr_lam_sach_bat_buoc:
-    - "Issn"
-    - "Open Access"
-    - "Open Access Diamond"
-    - "SJR"
-    - "SJR Best Quartile"
-    - "Citations / Doc. (2years)"
-    - "year"
-  sjr_khong_toan_null:
-    - "Issn"
-    - "SJR Best Quartile"
-    - "Citations / Doc. (2years)"
-    - "year"
-  works_sach:
-    - "work_id"
-    - "year"
-    - "giai_doan"
-    - "publication_date"
-    - "primary_topic_id"
-    - "primary_topic_name"
-    - "source_type"
-    - "source_name"
-    - "issn_key"
-    - "cited_by_count"
-    - "quartile"
-    - "sjr_score"
-    - "citations_per_doc_2y"
-    - "open_access"
-    - "open_access_diamond"
-    - "nhom_phan_hang"
-    - "country_count_k"
-    - "is_intl_collab"
+  sjr_khong_toan_null: ["Issn", "SJR Best Quartile", "Citations / Doc. (2years)", "year"]
   phan_tich_bat_buoc:
     - "work_id"
     - "year"
@@ -139,75 +92,25 @@ cot:
     - "nhom_phan_hang"
     - "country_count_k"
     - "is_intl_collab"
-  quoc_gia_bat_buoc:
-    - "work_id"
-    - "country_code"
-    - "weight"
+  quoc_gia_bat_buoc: ["work_id", "country_code", "weight"]
 
 chuan_hoa:
-  nhom_quartile:
-    - "Q1"
-    - "Q2"
-    - "Q3"
-    - "Q4"
+  nhom_quartile: ["Q1", "Q2", "Q3", "Q4"]
   nguon_journal: "journal"
-  nguon_independence:
-    - "repository"
-    - "conference"
-    - "book series"
-    - "other"
-  nhan_khong_xep_hang: "No_Rank"
-  nhan_doc_lap: "Independence"
-  nhan_khong_ro: "Unknown"
-  nhan_giai_doan_khac: "Khac"
-  ky_hieu_thieu:
-    - "-"
-    - "NAN"
-    - "NONE"
-  ky_hieu_quartile_thieu: "-"
-  gia_tri_dung_oa:
-    - "yes"
-    - "true"
-    - "1"
-  sjr_cot_trung_loai_bo:
-    - "Publisher.1"
-  sjr_mau_cot_tong_bai: "^Total Docs\\.\\s*\\(((?:19|20)\\d{2})\\)$"
-  sjr_ten_cot_tong_bai_chuan: "total_docs_year"
+  nguon_independence: ["repository", "conference", "book series", "other"]
+  ky_hieu_thieu: ["-", "NAN", "NONE"]
+  gia_tri_dung_oa: ["yes", "true", "1"]
   nguong_hop_tac_quoc_te: 2
 
 phan_tich:
   so_bai_toi_thieu: 50
   top_n: 15
   so_phan_vi_sjr: 4
-  tien_to_phan_vi_sjr: "SJR_"
-  nhan_khong_sjr: "No_SJR"
   loai_nam_cuoi_khi_kiem_chung: true
-  nhom_phan_hang:
-    - "Q1"
-    - "Q2"
-    - "Q3"
-    - "Q4"
-    - "No_Rank"
-    - "Independence"
-    - "Unknown"
-  cot_phan_tang:
-    - "nhom_phan_hang"
-    - "sjr_bin"
-    - "primary_topic_id"
-  so_chu_so_lam_tron: 4
-  so_chu_so_lam_tron_pct: 2
+  nhom_phan_hang: ["Q1", "Q2", "Q3", "Q4", "No_Rank", "Independence", "Unknown"]
+  cot_phan_tang: ["nhom_phan_hang", "sjr_bin", "primary_topic_id"]
 
 bieu_do:
-  dpi_toi_thieu: 150
-  mau_mac_dinh: "#7F8C8D"
-  mau_nhom_phan_hang:
-    Q1: "#1B4F72"
-    Q2: "#2E86C1"
-    Q3: "#5DADE2"
-    Q4: "#AED6F1"
-    No_Rank: "#F5B041"
-    Independence: "#52BE80"
-    Unknown: "#BDC3C7"
   nhan_chu_de:
     Ethics and Social Impacts of AI: "Đạo đức & Tác động XH của AI"
     Natural Language Processing Techniques: "Xử lý Ngôn ngữ Tự nhiên (NLP)"
