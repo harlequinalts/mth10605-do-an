@@ -1,3 +1,20 @@
+du_an:
+  nhom: "23"
+  thanh_vien: ["25280126", "25280099", "25280115", "25280094"]
+  cau_hoi: >-
+    Trong giai doan 2018-2025, chi so trich dan chuan hoa theo chu de-nam (FWCI)
+    cua bai bao AI hop tac quoc te (k >= 2) cao hon bai noi dia (k = 1) bao nhieu
+    phan tram, va muc vuot troi do con lai bao nhieu phan tram sau khi khu anh huong
+    cua uy tin tap chi (cung phan hang Q1-Q4 va cung phan vi diem SJR) tren ba nhanh
+    chu de AI va cac quoc gia dan dau?
+  nguon_du_lieu:
+    - ten: "OpenAlex AI Works (2018-2025)"
+      loai: "json"
+      khoa_mau_tep: "mau_tep_openalex"
+    - ten: "SCImago Journal Rank (2018-2025)"
+      loai: "csv"
+      khoa_mau_tep: "mau_tep_sjr"
+
 duong_dan:
   du_lieu_tho: "data/raw"
   du_lieu_trung_gian: "data/interim"
@@ -7,28 +24,97 @@ duong_dan:
   tom_tat: "ket_qua/tom_tat.json"
   nhat_ky: "ket_qua/nhat_ky.log"
 
+tep:
+  trung_gian: {openalex: "openalex_tho.parquet", sjr: "sjr_tho.parquet"}
+  sach:
+    works: "works_sach.parquet"
+    work_country: "work_country_sach.parquet"
+    thong_ke_lam_sach: "thong_ke_lam_sach.json"
+  bang:
+    b1: "b1_khu_nhieu_fwci_tong_the.csv"
+    b2: "b2_fwci_theo_quartile_topic.csv"
+    b3: "b3_quoc_gia_fwci_va_sjr.csv"
+    b4: "b4_xu_huong_7nhom_nam.csv"
+  hinh:
+    h1: "h1_khu_nhieu_fwci.png"
+    h2: "h2_heatmap_quartile_topic.png"
+    h3: "h3_quoc_gia_fwci_va_sjr.png"
+    h4: "h4_xu_huong_7nhom_nam.png"
+
 du_lieu:
   mau_tep_openalex: "openalex_ai_works_*.json"
   mau_tep_sjr: "scimagojr_*.csv"
-  nam_bat_dau: 2018
-  nam_ket_thuc: 2025
+  ky_tu_phan_cach_sjr: ";"
+  ma_hoa_sjr: "utf-8-sig"
   giai_doan:
     truoc: [2018, 2021]
     sau: [2022, 2025]
+
+cot:
+  openalex_bat_buoc:
+    - "id"
+    - "publication_year"
+    - "publication_date"
+    - "primary_topic_id"
+    - "primary_topic_name"
+    - "source_type"
+    - "source_name"
+    - "issn_l"
+    - "issn"
+    - "cited_by_count"
+    - "authorships"
+  openalex_khong_toan_null:
+    ["id", "publication_year", "publication_date", "primary_topic_id", "primary_topic_name", "cited_by_count"]
+  sjr_bat_buoc:
+    - "Rank"
+    - "Sourceid"
+    - "Title"
+    - "Type"
+    - "Issn"
+    - "Publisher"
+    - "Open Access"
+    - "Open Access Diamond"
+    - "SJR"
+    - "SJR Best Quartile"
+    - "H index"
+    - "Citations / Doc. (2years)"
+  sjr_khong_toan_null: ["Issn", "SJR Best Quartile", "Citations / Doc. (2years)", "year"]
+  phan_tich_bat_buoc:
+    - "work_id"
+    - "year"
+    - "giai_doan"
+    - "primary_topic_id"
+    - "primary_topic_name"
+    - "cited_by_count"
+    - "quartile"
+    - "sjr_score"
+    - "citations_per_doc_2y"
+    - "nhom_phan_hang"
+    - "country_count_k"
+    - "is_intl_collab"
+  quoc_gia_bat_buoc: ["work_id", "country_code", "weight"]
+
+chuan_hoa:
+  nhom_quartile: ["Q1", "Q2", "Q3", "Q4"]
+  nguon_journal: "journal"
+  nguon_independence: ["repository", "conference", "book series", "other"]
+  ky_hieu_thieu: ["-", "NAN", "NONE"]
+  gia_tri_dung_oa: ["yes", "true", "1"]
+  nguong_hop_tac_quoc_te: 2
 
 phan_tich:
   so_bai_toi_thieu: 50
   top_n: 15
   so_phan_vi_sjr: 4
-  loai_nam_2025_khi_kiem_chung: true
-  nhom_phan_hang:
-    - "Q1"
-    - "Q2"
-    - "Q3"
-    - "Q4"
-    - "No_Rank"
-    - "Independence"
-    - "Unknown"
+  loai_nam_cuoi_khi_kiem_chung: true
+  nhom_phan_hang: ["Q1", "Q2", "Q3", "Q4", "No_Rank", "Independence", "Unknown"]
+  cot_phan_tang: ["nhom_phan_hang", "sjr_bin", "primary_topic_id"]
+
+bieu_do:
+  nhan_chu_de:
+    Ethics and Social Impacts of AI: "Đạo đức & Tác động XH của AI"
+    Natural Language Processing Techniques: "Xử lý Ngôn ngữ Tự nhiên (NLP)"
+    Neural Networks and Applications: "Mạng Nơ-ron & Ứng dụng"
 
 he_thong:
   seed: 20262
