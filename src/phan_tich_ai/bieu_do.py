@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -5,7 +7,7 @@ import numpy as np
 
 from pathlib import Path
 
-from cau_hinh import CauHinhBieuDo
+from .cau_hinh import CauHinhBieuDo
 
 class BoVeBieuDo:
     def __init__(self, cau_hinh: CauHinhBieuDo):
