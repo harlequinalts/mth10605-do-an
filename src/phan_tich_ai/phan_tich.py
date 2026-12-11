@@ -31,7 +31,19 @@ class BoPhanTich:
         df["FWCI"] = np.where(tb_nhom > 0, df["cited_by_count"] / tb_nhom, np.nan)
         cit_2y = pd.to_numeric(df["citations_per_doc_2y"], errors="coerce")
         df["JCR_Ratio"] = np.where(cit_2y > 0, df["cited_by_count"] / cit_2y, np.nan)
-        # TODO: chia phan vi sjr_bin theo tung nam
+        so_bin = getattr(self._cau_hinh, "so_phan_vi_sjr", 4)
+        sjr_num = pd.to_numeric(df["sjr_score"], errors="coerce")
+        sjr_bins = pd.Series("No_SJR", index=df.index, dtype="object")
+        for _, chi_muc in df.groupby("year").groups.items():
+            hop_le = sjr_num.loc[chi_muc].dropna()
+            if hop_le.nunique() < 2:
+                if not hop_le.empty:
+                    sjr_bins.loc[hop_le.index] = "SJR_1"
+                continue
+            q_thuc = min(so_bin, int(hop_le.nunique()))
+            nhom_so = pd.qcut(hop_le, q=q_thuc, labels=False, duplicates="drop")
+            sjr_bins.loc[hop_le.index] = nhom_so.map(lambda b: f"SJR_{int(b) + 1}")
+        df["sjr_bin"] = sjr_bins
         self._df_chi_so = df
         return df.copy()
 
