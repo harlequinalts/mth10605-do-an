@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
-import seaborn as sns
 import pandas as pd
 import numpy as np
 
@@ -124,3 +123,10 @@ class BoVeBieuDo:
         
             return self.luu_hinh(fig, thu_muc_ra/"h4_co_cau_7_nhom_va_xu_huong")
 
+    def ve(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """ve tat ca bieu do vao thu muc ra"""
+        thu_muc = Path(thu_muc_ra)
+         
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+     return BoVeBieuDo().ve(df, thu_muc_ra)
