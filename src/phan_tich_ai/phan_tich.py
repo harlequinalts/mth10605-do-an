@@ -47,21 +47,77 @@ class BoPhanTich:
         self._df_chi_so = df
         return df.copy()
 
+    @staticmethod
+    def _lam_tron(gia_tri: Any, so_chu_so: int = 4) -> float:
+        if pd.isna(gia_tri):
+            return float("nan")
+        return round(float(gia_tri), so_chu_so)
+
+    @staticmethod
+    def _tinh_lift_phan_tang(
+        df_hop_le: pd.DataFrame, cot_tang: list[str]
+    ) -> tuple[float, float, float]:
+        if df_hop_le.empty:
+            return float("nan"), float("nan"), float("nan")
+        intl_b = df_hop_le["_intl_bool"]
+        dom_vals = df_hop_le.loc[~intl_b, "FWCI"]
+        intl_vals = df_hop_le.loc[intl_b, "FWCI"]
+        if dom_vals.empty or intl_vals.empty:
+            return float("nan"), float("nan"), float("nan")
+        dom_mean, intl_mean = float(dom_vals.mean()), float(intl_vals.mean())
+        if dom_mean <= 0.0:
+            return float("nan"), float("nan"), float("nan")
+        lift_raw = (intl_mean - dom_mean) / dom_mean * 100.0
+
+        nhom = (
+            df_hop_le.groupby(cot_tang + ["_intl_bool"], dropna=False, observed=True)["FWCI"]
+            .agg(["count", "mean"])
+            .unstack("_intl_bool")
+        )
+        if ("count", False) not in nhom.columns or ("count", True) not in nhom.columns:
+            return lift_raw, float("nan"), float("nan")
+        du_cap = nhom.loc[
+            (nhom[("count", False)].fillna(0) >= 1) & (nhom[("count", True)].fillna(0) >= 1)
+        ]
+        if du_cap.empty:
+            return lift_raw, float("nan"), float("nan")
+
+        n_s = du_cap[("count", False)] + du_cap[("count", True)]
+        tong_n = float(n_s.sum())
+        delta_adj = float((n_s * (du_cap[("mean", True)] - du_cap[("mean", False)])).sum() / tong_n)
+        dom_w = float((n_s * du_cap[("mean", False)]).sum() / tong_n)
+        if dom_w <= 0.0:
+            return lift_raw, float("nan"), float("nan")
+        lift_adj = delta_adj / dom_w * 100.0
+        ty_trong = (
+            float("nan")
+            if abs(lift_raw) < 1e-12
+            else (lift_raw - lift_adj) / lift_raw * 100.0
+        )
+        return lift_raw, lift_adj, ty_trong
+
     def phan_ra_khu_nhieu(self) -> pd.DataFrame:
         df = self._df_chi_so if self._df_chi_so is not None else self.tinh_fwci_va_jcr()
-        hop_le = df.loc[df["FWCI"].notna() & df["is_intl_collab"].notna()].copy()
-        intl_b = hop_le["is_intl_collab"].astype(bool)
-        dom_mean = float(hop_le.loc[~intl_b, "FWCI"].mean())
-        intl_mean = float(hop_le.loc[intl_b, "FWCI"].mean())
-        lift_raw = (intl_mean - dom_mean) / dom_mean * 100.0 if dom_mean > 0 else float("nan")
+        hop_le = df.loc[
+            (df["country_count_k"] >= 1) & df["FWCI"].notna() & df["is_intl_collab"].notna()
+        ].copy()
+        hop_le["_intl_bool"] = hop_le["is_intl_collab"].astype(bool)
+        dom = hop_le.loc[~hop_le["_intl_bool"]]
+        intl = hop_le.loc[hop_le["_intl_bool"]]
+        cot_tang = list(
+            getattr(self._cau_hinh, "cot_phan_tang", ("nhom_phan_hang", "sjr_bin", "primary_topic_id"))
+        )
+        lift_raw, lift_adj, ty_trong = self._tinh_lift_phan_tang(hop_le, cot_tang)
 
-        # TODO: them khu nhieu phan tang (lift_adjusted_pct) va tach giai doan
+        # TODO: tach giai doan va bo sung dong doi chung bo nam cuoi
         ket_qua = pd.DataFrame([{
             "pham_vi": "toan_bo",
             "so_bai": int(len(hop_le)),
-            "fwci_domestic_mean": round(dom_mean, 4),
-            "fwci_intl_mean": round(intl_mean, 4),
-            "lift_raw_pct": round(lift_raw, 4),
+            "fwci_domestic_mean": self._lam_tron(dom["FWCI"].mean() if not dom.empty else float("nan")),
+            "fwci_intl_mean": self._lam_tron(intl["FWCI"].mean() if not intl.empty else float("nan")),
+            "lift_raw_pct": self._lam_tron(lift_raw),
+            "lift_adjusted_pct": self._lam_tron(lift_adj),
+            "ty_trong_mac_tap_chi_pct": self._lam_tron(ty_trong),
         }])
         self._bang_ket_qua["b1"] = ket_qua
         return ket_qua
