@@ -123,8 +123,61 @@ class BoPhanTich:
         return ket_qua
 
     def bang_quartile_topic(self) -> pd.DataFrame:
-        # TODO: tong hop FWCI theo (quartile, primary_topic_name)
-        ket_qua = pd.DataFrame()
+        df = self._df_chi_so if self._df_chi_so is not None else self.tinh_fwci_va_jcr()
+        nhom_q = getattr(self._cau_hinh, "nhom_quartile", ("Q1", "Q2", "Q3", "Q4"))
+        hop_le = df.loc[
+            df["quartile"].isin(nhom_q)
+            & (df["country_count_k"] >= 1)
+            & df["FWCI"].notna()
+            & df["is_intl_collab"].notna()
+        ].copy()
+        cols = [
+            "quartile", "primary_topic_name", "so_bai_domestic", "so_bai_intl",
+            "fwci_domestic_median", "fwci_intl_median", "lift_pct", "jcr_ratio_median",
+        ]
+        if hop_le.empty:
+            ket_qua = pd.DataFrame(columns=cols)
+            self._bang_ket_qua["b2"] = ket_qua
+            return ket_qua
+
+        hop_le["_intl"] = hop_le["is_intl_collab"].astype(bool)
+        g = (
+            hop_le.groupby(["quartile", "primary_topic_name", "_intl"])["FWCI"]
+            .agg(["count", "median", "mean"])
+            .unstack("_intl")
+        )
+        jcr_s = hop_le.groupby(["quartile", "primary_topic_name"])["JCR_Ratio"].median()
+
+        dong_list = []
+        for q in nhom_q:
+            for cd in sorted(hop_le["primary_topic_name"].dropna().unique()):
+                if (q, cd) not in g.index:
+                    continue
+                r = g.loc[(q, cd)]
+                c_d = r.get(("count", False), 0)
+                c_i = r.get(("count", True), 0)
+                n_d = 0 if pd.isna(c_d) else int(c_d)
+                n_i = 0 if pd.isna(c_i) else int(c_i)
+                md_d = r[("median", False)] if ("median", False) in r else float("nan")
+                md_i = r[("median", True)] if ("median", True) in r else float("nan")
+                mn_d = r[("mean", False)] if ("mean", False) in r else float("nan")
+                mn_i = r[("mean", True)] if ("mean", True) in r else float("nan")
+                lift = (
+                    (mn_i - mn_d) / mn_d * 100.0
+                    if (not pd.isna(mn_d) and mn_d > 0.0 and not pd.isna(mn_i))
+                    else float("nan")
+                )
+                dong_list.append({
+                    "quartile": q,
+                    "primary_topic_name": cd,
+                    "so_bai_domestic": n_d,
+                    "so_bai_intl": n_i,
+                    "fwci_domestic_median": self._lam_tron(md_d),
+                    "fwci_intl_median": self._lam_tron(md_i),
+                    "lift_pct": self._lam_tron(lift),
+                    "jcr_ratio_median": self._lam_tron(jcr_s.get((q, cd), float("nan"))),
+                })
+        ket_qua = pd.DataFrame(dong_list, columns=cols)
         self._bang_ket_qua["b2"] = ket_qua
         return ket_qua
 
