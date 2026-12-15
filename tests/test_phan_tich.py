@@ -18,32 +18,37 @@ def _du_lieu_mau() -> pd.DataFrame:
     return pd.DataFrame([
         {
             "work_id": "W1", "year": 2022, "primary_topic_id": "T1",
-            "cited_by_count": 10, "citations_per_doc_2y": 5.0,
-            "sjr_score": 1.0, "nhom_phan_hang": "Q2",
+            "primary_topic_name": "NLP", "cited_by_count": 10,
+            "citations_per_doc_2y": 5.0, "sjr_score": 1.0,
+            "quartile": "Q2", "nhom_phan_hang": "Q2",
             "country_count_k": 1, "is_intl_collab": False,
         },
         {
             "work_id": "W2", "year": 2022, "primary_topic_id": "T1",
-            "cited_by_count": 20, "citations_per_doc_2y": 5.0,
-            "sjr_score": 1.0, "nhom_phan_hang": "Q2",
+            "primary_topic_name": "NLP", "cited_by_count": 20,
+            "citations_per_doc_2y": 5.0, "sjr_score": 1.0,
+            "quartile": "Q2", "nhom_phan_hang": "Q2",
             "country_count_k": 2, "is_intl_collab": True,
         },
         {
             "work_id": "W3", "year": 2022, "primary_topic_id": "T1",
-            "cited_by_count": 20, "citations_per_doc_2y": 10.0,
-            "sjr_score": 4.0, "nhom_phan_hang": "Q1",
+            "primary_topic_name": "NLP", "cited_by_count": 20,
+            "citations_per_doc_2y": 10.0, "sjr_score": 4.0,
+            "quartile": "Q1", "nhom_phan_hang": "Q1",
             "country_count_k": 1, "is_intl_collab": False,
         },
         {
             "work_id": "W4", "year": 2022, "primary_topic_id": "T1",
-            "cited_by_count": 30, "citations_per_doc_2y": 10.0,
-            "sjr_score": 4.0, "nhom_phan_hang": "Q1",
+            "primary_topic_name": "NLP", "cited_by_count": 30,
+            "citations_per_doc_2y": 10.0, "sjr_score": 4.0,
+            "quartile": "Q1", "nhom_phan_hang": "Q1",
             "country_count_k": 2, "is_intl_collab": True,
         },
         {
             "work_id": "W5", "year": 2022, "primary_topic_id": "T1",
-            "cited_by_count": 20, "citations_per_doc_2y": 0.0,
-            "sjr_score": None, "nhom_phan_hang": "No_Rank",
+            "primary_topic_name": "NLP", "cited_by_count": 20,
+            "citations_per_doc_2y": 0.0, "sjr_score": None,
+            "quartile": None, "nhom_phan_hang": "No_Rank",
             "country_count_k": 1, "is_intl_collab": False,
         },
     ])
@@ -87,4 +92,22 @@ def test_bang_xu_huong_nam_tong_hop_va_tra_loi() -> None:
     assert tl["muc_vuot_troi_tho_pct"] == pytest.approx(50.0, abs=1e-3)
 
 
-# TODO: bo sung test cho bang_quartile_topic (b2) va bang_quoc_gia (b3)
+def test_bang_quartile_topic() -> None:
+    b2 = BoPhanTich(_du_lieu_mau()).bang_quartile_topic()
+    assert list(b2["quartile"]) == ["Q1", "Q2"]
+
+    q1 = b2.loc[b2["quartile"] == "Q1"].iloc[0]
+    assert q1["primary_topic_name"] == "NLP"
+    assert int(q1["so_bai_domestic"]) == 1
+    assert int(q1["so_bai_intl"]) == 1
+    assert q1["fwci_domestic_median"] == pytest.approx(1.0)
+    assert q1["fwci_intl_median"] == pytest.approx(1.5)
+    assert q1["lift_pct"] == pytest.approx(50.0, abs=1e-3)
+    assert q1["jcr_ratio_median"] == pytest.approx(2.5)
+
+    q2 = b2.loc[b2["quartile"] == "Q2"].iloc[0]
+    assert q2["lift_pct"] == pytest.approx(100.0, abs=1e-3)
+    assert q2["jcr_ratio_median"] == pytest.approx(3.0)
+
+
+# TODO: bo sung test cho bang_quoc_gia (b3)
