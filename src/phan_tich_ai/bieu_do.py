@@ -7,6 +7,7 @@ import numpy as np
 from pathlib import Path
 
 from .cau_hinh import CauHinhBieuDo
+from .cau_hinh import CauHinh
 
 class BoVeBieuDo:
     def __init__(self, cau_hinh: CauHinhBieuDo):
@@ -50,7 +51,7 @@ class BoVeBieuDo:
         plt.close(fig)
         return duong_dan
 
-    def bieu_do_khu_nhieu_fwci_tong_the(self, b1: pd.DataFrame, thu_muc_ra : Path):
+    def bieu_do_khu_nhieu_fwci_tong_the(self, b1: pd.DataFrame, duong_dan : Path):
 
         fig, ax = plt.subplots(figsize=(8, 4.5))
 
@@ -64,9 +65,9 @@ class BoVeBieuDo:
             don_vi_y = "%"
         )
 
-        return self.luu_hinh(fig, thu_muc_ra/"h1_khu_nhieu_fwci_tong_the")
+        return self.luu_hinh(fig, duong_dan)
 
-    def bieu_do_fwci_theo_quartile_topic(self, b2: pd.DataFrame, thu_muc_ra : Path):
+    def bieu_do_fwci_theo_quartile_topic(self, b2: pd.DataFrame, duong_dan : Path):
         
             fig, ax = plt.subplots(figsize=(8, 4.5))
         
@@ -80,9 +81,9 @@ class BoVeBieuDo:
                 don_vi_y = "Quartile"
             )
         
-            return self.luu_hinh(fig, thu_muc_ra/"h2_fcwi_theo_quartile_topic")
+            return self.luu_hinh(fig, duong_dan)
 
-    def bieu_do_quoc_gia_hop_tac_va_fwci(self, b3: pd.DataFrame, thu_muc_ra : Path):
+    def bieu_do_quoc_gia_hop_tac_va_fwci(self, b3: pd.DataFrame, duong_dan : Path):
         
             fig, ax = plt.subplots(figsize=(8, 4.5))
         
@@ -96,9 +97,9 @@ class BoVeBieuDo:
                 don_vi_y = "%"
             )
         
-            return self.luu_hinh(fig, thu_muc_ra/"h3_quoc_gia_hop_tac_va_fwci")
+            return self.luu_hinh(fig, duong_dan)
 
-    def bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(self, b4: pd.DataFrame, thu_muc_ra : Path):
+    def bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(self, b4: pd.DataFrame, duong_dan : Path):
         
             fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
         
@@ -121,12 +122,19 @@ class BoVeBieuDo:
                 don_vi_y = "lần so với chuẩn 2 năm"
             )
         
-            return self.luu_hinh(fig, thu_muc_ra/"h4_co_cau_7_nhom_va_xu_huong")
+            return self.luu_hinh(fig, duong_dan)
 
-    def ve(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-        """ve tat ca bieu do vao thu muc ra"""
+    def ve(self, df: pd.DataFrame, cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path) -> list[Path]:
+        """ve 4 bieu do vao thu muc ra"""
         thu_muc = Path(thu_muc_ra)
-         
+        hinh = self._cau_hinh.tep_hinh
+        return [
+            self.bieu_do_khu_nhieu_fwci_tong_the(cac_bang["b1"], thu_muc / hinh["h1"]),
+            self.bieu_do_fwci_theo_quartile_topic(cac_bang["b2"], thu_muc / hinh["h2"]),
+            self.bieu_do_quoc_gia_hop_tac_va_fwci(cac_bang["b3"], thu_muc / hinh["h3"]),
+            self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(cac_bang["b4"], thu_muc / hinh["h4"])
+        ]
 
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-     return BoVeBieuDo().ve(df, thu_muc_ra)
+
+def ve_bieu_do(cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path) -> list[Path]:
+     return BoVeBieuDo().ve(cac_bang, thu_muc_ra)
