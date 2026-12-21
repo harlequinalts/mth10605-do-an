@@ -1,0 +1,9 @@
+﻿Rank;Sourceid;Title;Type;Issn;Publisher;Open Access;Open Access Diamond;SJR;SJR Best Quartile;H index;Total Docs. (2020);Citations / Doc. (2years);Publisher;year
+1;101;"Journal Q1";journal;"08912017, 15309312";"Pub A";No;No;3,500;Q1;120;50;8,50;"Pub A";2020
+2;102;"Journal Q1 Dup";journal;"08912017";"Pub A";No;No;2,100;Q1;90;40;5,00;"Pub A";2020
+3;103;"Journal Q2";journal;"22223333";"Pub B";Yes;No;1,200;Q2;60;70;4,20;"Pub B";2020
+4;104;"Journal Q3";journal;"33334444";"Pub C";Yes;Yes;0,550;Q3;30;80;2,10;"Pub C";2020
+5;105;"Journal Q4";journal;"44445555";"Pub D";No;No;0,200;Q4;15;90;0,90;"Pub D";2020
+6;106;"Journal Q1";journal;"08912017";"Pub A";No;No;3,800;Q1;130;55;9,10;"Pub A";2024
+7;107;"Journal Dash";journal;"55556666";"Pub E";No;No;;-;10;20;0,50;"Pub E";2024
+8;108;"Journal Q1";journal;"08912017";"Pub A";No;No;4,100;Q1;140;60;9,80;"Pub A";2025

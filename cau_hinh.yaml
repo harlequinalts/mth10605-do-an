@@ -2,11 +2,11 @@ du_an:
   nhom: "23"
   thanh_vien: ["25280126", "25280099", "25280115", "25280094"]
   cau_hoi: >-
-    Trong giai doan 2018-2025, chi so trich dan chuan hoa theo chu de-nam (FWCI)
-    cua bai bao AI hop tac quoc te (k >= 2) cao hon bai noi dia (k = 1) bao nhieu
-    phan tram, va muc vuot troi do con lai bao nhieu phan tram sau khi khu anh huong
-    cua uy tin tap chi (cung phan hang Q1-Q4 va cung phan vi diem SJR) tren ba nhanh
-    chu de AI va cac quoc gia dan dau?
+    Trong giai đoạn 2018–2025, chỉ số trích dẫn chuẩn hóa theo chủ đề–năm (FWCI)
+    của bài báo AI hợp tác quốc tế (k >= 2) cao hơn bài nội địa (k = 1) bao nhiêu
+    phần trăm, và mức vượt trội đó còn lại bao nhiêu phần trăm sau khi khử ảnh hưởng
+    của uy tín tạp chí (so sánh trong cùng nhóm phân hạng kênh, cùng phân vị điểm SJR
+    và cùng chủ đề) trên ba nhánh chủ đề AI và các quốc gia dẫn đầu?
   nguon_du_lieu:
     - ten: "OpenAlex AI Works (2018-2025)"
       loai: "json"
@@ -78,6 +78,14 @@ cot:
     - "SJR Best Quartile"
     - "H index"
     - "Citations / Doc. (2years)"
+  sjr_lam_sach:
+    - "Issn"
+    - "Open Access"
+    - "Open Access Diamond"
+    - "SJR"
+    - "SJR Best Quartile"
+    - "Citations / Doc. (2years)"
+    - "year"
   sjr_khong_toan_null: ["Issn", "SJR Best Quartile", "Citations / Doc. (2years)", "year"]
   phan_tich_bat_buoc:
     - "work_id"
@@ -92,7 +100,10 @@ cot:
     - "nhom_phan_hang"
     - "country_count_k"
     - "is_intl_collab"
+  phan_tich_khong_toan_null:
+    ["work_id", "year", "primary_topic_id", "cited_by_count", "country_count_k", "is_intl_collab"]
   quoc_gia_bat_buoc: ["work_id", "country_code", "weight"]
+  quoc_gia_khong_toan_null: ["work_id", "country_code", "weight"]
 
 chuan_hoa:
   nhom_quartile: ["Q1", "Q2", "Q3", "Q4"]
@@ -109,12 +120,26 @@ phan_tich:
   loai_nam_cuoi_khi_kiem_chung: true
   nhom_phan_hang: ["Q1", "Q2", "Q3", "Q4", "No_Rank", "Independence", "Unknown"]
   cot_phan_tang: ["nhom_phan_hang", "sjr_bin", "primary_topic_id"]
+  so_chu_so_thap_phan: 4
+  so_chu_so_phan_tram: 2
 
 bieu_do:
   nhan_chu_de:
     Ethics and Social Impacts of AI: "Đạo đức & Tác động XH của AI"
     Natural Language Processing Techniques: "Xử lý Ngôn ngữ Tự nhiên (NLP)"
     Neural Networks and Applications: "Mạng Nơ-ron & Ứng dụng"
+  nhan_ky:
+    truoc: "Kỳ trước"
+    sau: "Kỳ sau"
+  mau_nhom:
+    Q1: "#1B4F72"
+    Q2: "#2E86C1"
+    Q3: "#5DADE2"
+    Q4: "#AED6F1"
+    No_Rank: "#F5B041"
+    Independence: "#52BE80"
+    Unknown: "#BDC3C7"
+  mau_mac_dinh: "#7F8C8D"
 
 he_thong:
   seed: 20262

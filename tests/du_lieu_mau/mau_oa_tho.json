@@ -1,0 +1,370 @@
+[
+  {
+    "id": "https://openalex.org/W1001",
+    "publication_year": 2020,
+    "publication_date": "2020-03-15",
+    "primary_topic_id": "https://openalex.org/T10181",
+    "primary_topic_name": "Natural Language Processing Techniques",
+    "source_type": "journal",
+    "source_name": "Journal Q1",
+    "issn_l": "0891-2017",
+    "issn": [
+      "0891-2017",
+      "1530-9312"
+    ],
+    "cited_by_count": 40,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      },
+      {
+        "countries": [
+          "US"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1002",
+    "publication_year": 2020,
+    "publication_date": "2020-05-10",
+    "primary_topic_id": "https://openalex.org/T10181",
+    "primary_topic_name": "Natural Language Processing Techniques",
+    "source_type": "journal",
+    "source_name": "Journal Q1",
+    "issn_l": "0891-2017",
+    "issn": [
+      "0891-2017"
+    ],
+    "cited_by_count": 100,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      },
+      {
+        "countries": [
+          "GB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1003",
+    "publication_year": 2020,
+    "publication_date": "2020-07-20",
+    "primary_topic_id": "https://openalex.org/T10181",
+    "primary_topic_name": "Natural Language Processing Techniques",
+    "source_type": "journal",
+    "source_name": "Journal Q2",
+    "issn_l": "9999-9999",
+    "issn": [
+      "9999-9999",
+      "2222-3333"
+    ],
+    "cited_by_count": 30,
+    "authorships": [
+      {
+        "countries": [
+          "CN"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1004",
+    "publication_year": 2020,
+    "publication_date": "2020-09-01",
+    "primary_topic_id": "https://openalex.org/T10181",
+    "primary_topic_name": "Natural Language Processing Techniques",
+    "source_type": "journal",
+    "source_name": "Journal Q2",
+    "issn_l": "2222-3333",
+    "issn": [
+      "2222-3333"
+    ],
+    "cited_by_count": 50,
+    "authorships": [
+      {
+        "countries": [
+          "CN"
+        ]
+      },
+      {
+        "countries": [
+          "VN"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1005",
+    "publication_year": 2020,
+    "publication_date": "2020-04-12",
+    "primary_topic_id": "https://openalex.org/T10883",
+    "primary_topic_name": "Ethics and Social Impacts of AI",
+    "source_type": "journal",
+    "source_name": "Journal Q3",
+    "issn_l": "3333-4444",
+    "issn": [
+      "3333-4444"
+    ],
+    "cited_by_count": 15,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1006",
+    "publication_year": 2020,
+    "publication_date": "2020-06-18",
+    "primary_topic_id": "https://openalex.org/T10883",
+    "primary_topic_name": "Ethics and Social Impacts of AI",
+    "source_type": "journal",
+    "source_name": "Journal Q3",
+    "issn_l": "3333-4444",
+    "issn": [
+      "3333-4444"
+    ],
+    "cited_by_count": 25,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      },
+      {
+        "countries": [
+          "DE"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1007",
+    "publication_year": 2020,
+    "publication_date": "2020-08-22",
+    "primary_topic_id": "https://openalex.org/T10883",
+    "primary_topic_name": "Ethics and Social Impacts of AI",
+    "source_type": "journal",
+    "source_name": "Journal Q4",
+    "issn_l": "4444-5555",
+    "issn": [
+      "4444-5555"
+    ],
+    "cited_by_count": 10,
+    "authorships": [
+      {
+        "countries": [
+          "VN"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W1008",
+    "publication_year": 2020,
+    "publication_date": "2020-11-05",
+    "primary_topic_id": "https://openalex.org/T10883",
+    "primary_topic_name": "Ethics and Social Impacts of AI",
+    "source_type": "journal",
+    "source_name": "Journal Q4",
+    "issn_l": "4444-5555",
+    "issn": [
+      "4444-5555"
+    ],
+    "cited_by_count": 14,
+    "authorships": [
+      {
+        "countries": [
+          "VN"
+        ]
+      },
+      {
+        "countries": [
+          "GB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W2001",
+    "publication_year": 2024,
+    "publication_date": "2024-02-10",
+    "primary_topic_id": "https://openalex.org/T10320",
+    "primary_topic_name": "Neural Networks and Applications",
+    "source_type": "journal",
+    "source_name": "Journal Q1",
+    "issn_l": "0891-2017",
+    "issn": [
+      "0891-2017"
+    ],
+    "cited_by_count": 20,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W2002",
+    "publication_year": 2024,
+    "publication_date": "2024-03-14",
+    "primary_topic_id": "https://openalex.org/T10320",
+    "primary_topic_name": "Neural Networks and Applications",
+    "source_type": "journal",
+    "source_name": "Journal Q1",
+    "issn_l": "0891-2017",
+    "issn": [
+      "0891-2017"
+    ],
+    "cited_by_count": 45,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      },
+      {
+        "countries": [
+          "CN"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W2003",
+    "publication_year": 2024,
+    "publication_date": "2024-05-01",
+    "primary_topic_id": "https://openalex.org/T10320",
+    "primary_topic_name": "Neural Networks and Applications",
+    "source_type": "journal",
+    "source_name": "Journal Unranked",
+    "issn_l": "5555-6666",
+    "issn": [
+      "5555-6666"
+    ],
+    "cited_by_count": 6,
+    "authorships": [
+      {
+        "countries": [
+          "CN"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W2004",
+    "publication_year": 2024,
+    "publication_date": "2024-06-09",
+    "primary_topic_id": "https://openalex.org/T10320",
+    "primary_topic_name": "Neural Networks and Applications",
+    "source_type": "journal",
+    "source_name": "Journal Unranked",
+    "issn_l": "5555-6666",
+    "issn": [
+      "5555-6666"
+    ],
+    "cited_by_count": 12,
+    "authorships": [
+      {
+        "countries": [
+          "CN"
+        ]
+      },
+      {
+        "countries": [
+          "GB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W2005",
+    "publication_year": 2024,
+    "publication_date": "2024-07-19",
+    "primary_topic_id": "https://openalex.org/T10320",
+    "primary_topic_name": "Neural Networks and Applications",
+    "source_type": "repository",
+    "source_name": "arXiv",
+    "issn_l": null,
+    "issn": null,
+    "cited_by_count": 8,
+    "authorships": [
+      {
+        "countries": [
+          "DE"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W2006",
+    "publication_year": 2024,
+    "publication_date": "2024-08-23",
+    "primary_topic_id": "https://openalex.org/T10320",
+    "primary_topic_name": "Neural Networks and Applications",
+    "source_type": null,
+    "source_name": null,
+    "issn_l": null,
+    "issn": [],
+    "cited_by_count": 3,
+    "authorships": []
+  },
+  {
+    "id": "https://openalex.org/W3001",
+    "publication_year": 2025,
+    "publication_date": "2025-01-15",
+    "primary_topic_id": "https://openalex.org/T10181",
+    "primary_topic_name": "Natural Language Processing Techniques",
+    "source_type": "journal",
+    "source_name": "Journal Q1",
+    "issn_l": "0891-2017",
+    "issn": [
+      "0891-2017"
+    ],
+    "cited_by_count": 5,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "https://openalex.org/W3002",
+    "publication_year": 2025,
+    "publication_date": "2025-02-20",
+    "primary_topic_id": "https://openalex.org/T10181",
+    "primary_topic_name": "Natural Language Processing Techniques",
+    "source_type": "journal",
+    "source_name": "Journal Q1",
+    "issn_l": "0891-2017",
+    "issn": [
+      "0891-2017"
+    ],
+    "cited_by_count": 15,
+    "authorships": [
+      {
+        "countries": [
+          "US"
+        ]
+      },
+      {
+        "countries": [
+          "VN"
+        ]
+      }
+    ]
+  }
+]
