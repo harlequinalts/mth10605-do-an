@@ -1,7 +1,9 @@
-Rank;Sourceid;Title;Type;Issn;Publisher;Open Access;Open Access Diamond;SJR;SJR Best Quartile;H index;Total Docs. (2020);Total Docs. (3years);Total Refs.;Total Citations (3years);Citable Docs. (3years);Citations / Doc. (2years);Ref. / Doc.;%Female;Overton;Country;Region;Publisher;Coverage;Categories;Areas;year
-1;101;"Journal Alpha";journal;"11111111, 11112222";"Pub A";Yes;No;3,500;Q1;80;120;300;4000;1500;290;6,25;33,33;40,50;5;United States;Northern America;"Pub A";"2010-2025";"AI (Q1)";"Computer Science";2020
-2;102;"Journal Beta";journal;"22222222, 22223333";"Pub B";No;No;1,250;Q2;45;90;240;2200;800;230;3,10;24,44;35,00;2;United Kingdom;Western Europe;"Pub B";"2012-2025";"AI (Q2)";"Computer Science";2020
-3;103;"Journal Beta Dup";journal;"22222222";"Pub B2";No;No;0,900;Q3;20;40;100;900;200;95;1,50;22,50;30,00;1;United Kingdom;Western Europe;"Pub B2";"2015-2025";"AI (Q3)";"Computer Science";2020
-4;104;"Journal Gamma";journal;"33333333";"Pub C";Yes;Yes;2,100;Q1;60;110;280;3100;1100;270;4,00;28,18;42,00;3;Germany;Western Europe;"Pub C";"2011-2025";"AI (Q1)";"Computer Science";2023
-5;105;"Unranked Journal";journal;"44444444";"Pub D";No;No;;-;10;30;80;500;60;75;0,80;16,67;25,00;0;France;Western Europe;"Pub D";"2018-2025";"AI (-)";"Computer Science";2023
-6;106;"Missing Issn Journal";journal;"-";"Pub E";No;No;0,450;Q4;8;20;50;300;40;48;0,50;15,00;20,00;0;Japan;Asiatic Region;"Pub E";"2019-2025";"AI (Q4)";"Computer Science";2023
+﻿Rank;Sourceid;Title;Type;Issn;Publisher;Open Access;Open Access Diamond;SJR;SJR Best Quartile;H index;Total Docs. (2020);Citations / Doc. (2years);Publisher;year
+1;101;"Journal Q1";journal;"08912017, 15309312";"Pub A";No;No;3,500;Q1;120;50;8,50;"Pub A";2020
+2;102;"Journal Q1 Dup";journal;"08912017";"Pub A";No;No;2,100;Q1;90;40;5,00;"Pub A";2020
+3;103;"Journal Q2";journal;"22223333";"Pub B";Yes;No;1,200;Q2;60;70;4,20;"Pub B";2020
+4;104;"Journal Q3";journal;"33334444";"Pub C";Yes;Yes;0,550;Q3;30;80;2,10;"Pub C";2020
+5;105;"Journal Q4";journal;"44445555";"Pub D";No;No;0,200;Q4;15;90;0,90;"Pub D";2020
+6;106;"Journal Q1";journal;"08912017";"Pub A";No;No;3,800;Q1;130;55;9,10;"Pub A";2024
+7;107;"Journal Dash";journal;"55556666";"Pub E";No;No;;-;10;20;0,50;"Pub E";2024
+8;108;"Journal Q1";journal;"08912017";"Pub A";No;No;4,100;Q1;140;60;9,80;"Pub A";2025
