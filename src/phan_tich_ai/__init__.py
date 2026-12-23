@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from .bieu_do import ve_bieu_do
+try:
+    from .bieu_do import ve_bieu_do
+except ModuleNotFoundError:
+    ve_bieu_do = None  # type: ignore[assignment]
 from .lam_sach import lam_sach, thong_ke_lam_sach
 from .nap import nap_du_lieu
 from .phan_tich import tong_hop, tra_loi_cau_hoi
