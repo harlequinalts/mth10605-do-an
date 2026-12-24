@@ -63,12 +63,7 @@ class BoVeBieuDo:
 
     @staticmethod
     def dinh_dang_nhan_pham_vi(ma_pham_vi: str) -> str:
-        """Chuyen ma pham vi trong bang b1 thanh nhan truc hoanh de doc.
-
-        Tham so: ma_pham_vi chuoi ma pham vi trong cot pham_vi.
-        Tra ve: chuoi nhan hien thi co xuong dong.
-        Ngoai le: khong.
-        """
+        """chuyen ma pham vi trong bang b1 thanh nhan truc hoanh de doc"""
         s = str(ma_pham_vi).strip()
         p = s.split("_")
         if s.startswith("toan_giai_doan_") and len(p) >= 5:
@@ -426,7 +421,7 @@ class BoVeBieuDo:
         
         return self.luu_hinh(fig, duong_dan)
 
-    def ve(self, df: pd.DataFrame, cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path) -> list[Path]:
+    def ve_tat_ca(self, df: pd.DataFrame, cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path) -> list[Path]:
         """ve 4 bieu do vao thu muc ra"""
         thu_muc = Path(thu_muc_ra)
         hinh = self._cau_hinh.tep_hinh
@@ -446,4 +441,4 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
         "b3": pd.read_csv("b3_quoc_gia_fwci_va_sjr.csv"),
         "b4": pd.read_csv("b4_xu_huong_7nhom_nam.csv"),
     }
-    return BoVeBieuDo(cau_hinh).ve(df, cac_bang, thu_muc_ra)
+    return BoVeBieuDo(cau_hinh).ve_tat_ca(df, cac_bang, thu_muc_ra)
