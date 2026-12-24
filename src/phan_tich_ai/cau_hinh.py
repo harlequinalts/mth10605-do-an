@@ -1,10 +1,3 @@
-from dataclasses import dataclass
-
-@classmethod
-def CauHinh():
-    
-
-def CauHinhBieuDo():
 from __future__ import annotations
 
 from collections.abc import Mapping
