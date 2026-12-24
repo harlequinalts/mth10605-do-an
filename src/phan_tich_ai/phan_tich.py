@@ -87,7 +87,7 @@ class BoPhanTich:
     def __init__(
         self,
         df_works: pd.DataFrame,
-        df_country: pd.DataFrame | None,
+        df_country: pd.DataFrame | None = None,
         cau_hinh: CauHinh | None = None,
         ten_tep_works: Path | str = "",
         ten_tep_country: Path | str = "",
@@ -96,7 +96,7 @@ class BoPhanTich:
 
         Tham so:
             df_works: Bang sach da hop nhat hai nguon (works_sach).
-            df_country: Bang bai bao - quoc gia (work_country_sach) hoac None.
+            df_country: Bang bai bao - quoc gia (work_country_sach) hoac None (mac dinh).
             cau_hinh: Doi tuong CauHinh tuy chon (mac dinh doc cau_hinh.yaml).
             ten_tep_works: Ten tep ngu canh cho df_works khi bao loi.
             ten_tep_country: Ten tep ngu canh cho df_country khi bao loi.
@@ -209,7 +209,7 @@ class BoPhanTich:
             raise CauHinhKhongHopLeError("muc_tin_cay phai nam trong khoang (0, 1).")
 
         seed = self._tham_so("seed")
-        if not isinstance(seed, (int, np.integer)):
+        if not self._la_so_nguyen_that(seed):
             raise CauHinhKhongHopLeError("seed phai la so nguyen.")
 
     # ============================================================ TIEN ICH SO
@@ -1406,6 +1406,7 @@ class BoPhanTich:
 
         # Phan 1: cac khoa cot loi (json_safe=True: NaN -> None).
         tom_tat: dict[str, object] = {
+            "so_bai": int(dong_toan_giai_doan["so_bai"]),  # khoa cu, giu de tuong thich nguoc
             "so_bai_co_quoc_gia": int(dong_toan_giai_doan["so_bai"]),
             "fwci_noi_dia_trung_binh": lam_tron(
                 dong_toan_giai_doan["fwci_domestic_mean"], so_chu_so, True
