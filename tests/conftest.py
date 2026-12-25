@@ -6,9 +6,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-_SRC = Path(__file__).resolve().parents[1] / "src"
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+_ROOT = Path(__file__).resolve().parents[1]
+_SRC = _ROOT / "src"
+for _p in (_ROOT, _SRC):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
