@@ -120,6 +120,8 @@ class BoVeBieuDo:
         ax.set_xticks(x)
         ax.set_xticklabels(nhan, fontsize=9.5)
 
+        ax.set_axisbelow(True)
+
         """ghi nhan tren moi cot"""
         for r in b_raw:
             h = r.get_height()
@@ -308,6 +310,10 @@ class BoVeBieuDo:
                     ha="left", va="center", fontsize=8.8, color="black"
                 )
 
+        """dat gioi han truc x"""
+        sjr_max = float(np.nanmax(sjr_med)) if len(sjr_med) > 0 and not np.all(np.isnan(sjr_med)) else 1.0
+        ax2.set_xlim(0, sjr_max * 1.45)
+
         self.dinh_dang_bieu_do(
             ax2,
             tieu_de="Uy tín tạp chí (SJR trung vị & tỷ lệ Q1)",
@@ -379,6 +385,7 @@ class BoVeBieuDo:
 
         """dat gioi hạn truc y tranh de chu"""
         ax1.set_ylim(0, 113)
+
         ax1.grid(False, axis="x")
         ax1.grid(True, axis="y", linestyle="--", alpha=0.5, zorder=0)
         ax1.set_axisbelow(True)
@@ -421,24 +428,28 @@ class BoVeBieuDo:
         
         return self.luu_hinh(fig, duong_dan)
 
-    def ve_tat_ca(self, df: pd.DataFrame, cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path) -> list[Path]:
+    def ve_tat_ca(self, cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path) -> list[Path]:
         """ve 4 bieu do vao thu muc ra"""
         thu_muc = Path(thu_muc_ra)
+        thu_muc.mkdir(parents=True, exist_ok=True)
         hinh = self._cau_hinh.tep_hinh
         return [
             self.bieu_do_khu_nhieu_fwci_tong_the(cac_bang["b1"], thu_muc / hinh["h1"]),
             self.bieu_do_fwci_theo_quartile_topic(cac_bang["b2"], thu_muc / hinh["h2"]),
             self.bieu_do_quoc_gia_hop_tac_va_fwci(cac_bang["b3"], thu_muc / hinh["h3"]),
-            self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(cac_bang["b4"], thu_muc / hinh["h4"])
+            self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(cac_bang["b4"], thu_muc / hinh["h4"]),
         ]
 
+def ve_bieu_do(df, thu_muc_ra) -> list[Path]:
+    cau_hinh = CauHinh.mac_dinh()
+    thu_muc_ra = Path(thu_muc_ra)
+    thu_muc_ra.mkdir(parents=True, exist_ok=True)
 
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    cau_hinh = CauHinh()
-    cac_bang = {
-        "b1": pd.read_csv("b1_khu_nhieu_fwci_tong_the.csv"),
-        "b2": pd.read_csv("b2_fwci_theo_quartile_topic.csv"),
-        "b3": pd.read_csv("b3_quoc_gia_fwci_va_sjr.csv"),
-        "b4": pd.read_csv("b4_xu_huong_7nhom_nam.csv"),
-    }
-    return BoVeBieuDo(cau_hinh).ve_tat_ca(df, cac_bang, thu_muc_ra)
+    works_sach, wc_sach = df if isinstance(df, tuple) else (df, None)
+    if works_sach is None or (isinstance(works_sach, pd.DataFrame) and works_sach.empty):
+        raise LoiDuLieu("Bang du lieu dau vao rong.")
+
+    from .phan_tich import BoPhanTich
+
+    cac_bang, _ = BoPhanTich(works_sach, wc_sach).chay_tat_ca()
+    return BoVeBieuDo(cau_hinh).ve_tat_ca(cac_bang, thu_muc_ra)
