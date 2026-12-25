@@ -33,7 +33,12 @@ def _anh_xa_chuoi(
 ) -> dict[str, str]:
     if not isinstance(raw, dict):
         raise CauHinhKhongHopLeError(f"'{ten}' phai la dict anh xa chuoi.")
-    ket_qua = {_chuoi(k, f"{ten}.key"): _chuoi(v, f"{ten}.{k}") for k, v in raw.items()}
+    ket_qua: dict[str, str] = {}
+    for k, v in raw.items():
+        khoa = _chuoi(k, f"{ten}.key")
+        if khoa in ket_qua:
+            raise CauHinhKhongHopLeError(f"'{ten}' chua khoa trung sau strip: '{khoa}'.")
+        ket_qua[khoa] = _chuoi(v, f"{ten}.{khoa}")
     if not all(k in ket_qua for k in khoa_can):
         raise CauHinhKhongHopLeError(f"Khoi '{ten}' thieu khoa bat buoc: {khoa_can}")
     return ket_qua
@@ -45,6 +50,10 @@ def _doc_giai_doan(raw: Any) -> dict[str, tuple[int, int]]:
     ket_qua: dict[str, tuple[int, int]] = {}
     for k, cap in raw.items():
         ten = _chuoi(k, "du_lieu.giai_doan.key")
+        if ten in ket_qua:
+            raise CauHinhKhongHopLeError(
+                f"du_lieu.giai_doan chua khoa trung sau strip: '{ten}'."
+            )
         if not isinstance(cap, (list, tuple)) or len(cap) != 2:
             raise CauHinhKhongHopLeError(f"Giai doan '{ten}' phai gom dung 2 nam.")
         ket_qua[ten] = (cap[0], cap[1])
@@ -132,25 +141,41 @@ class CauHinh:
                 raise CauHinhKhongHopLeError("Moi muc nguon_du_lieu phai la dict.")
             for khoa in ("ten", "loai", "khoa_mau_tep"):
                 _chuoi(muc.get(khoa), f"nguon_du_lieu.{khoa}")
-            if muc["khoa_mau_tep"] not in _KHOA_MAU_TEP_HOP_LE:
+            khoa_mau = _chuoi(muc.get("khoa_mau_tep"), "nguon_du_lieu.khoa_mau_tep")
+            if khoa_mau not in _KHOA_MAU_TEP_HOP_LE:
                 raise CauHinhKhongHopLeError(
-                    f"khoa_mau_tep '{muc['khoa_mau_tep']}' khong hop le."
+                    f"khoa_mau_tep '{khoa_mau}' khong hop le."
                 )
 
         if not self.giai_doan:
             raise CauHinhKhongHopLeError("du_lieu.giai_doan khong duoc rong.")
-        cac_khoang = sorted(self.giai_doan.items(), key=lambda m: (m[1][0], m[1][1]))
-        for ten, (nam_dau, nam_cuoi) in cac_khoang:
-            if not (_la_int(nam_dau) and _la_int(nam_cuoi) and 1900 <= nam_dau <= nam_cuoi <= 2100):
+        for ten, cap in self.giai_doan.items():
+            if (
+                not isinstance(cap, (list, tuple))
+                or len(cap) != 2
+                or not (_la_int(cap[0]) and _la_int(cap[1]) and 1900 <= cap[0] <= cap[1] <= 2100)
+            ):
                 raise CauHinhKhongHopLeError(
                     f"Giai doan '{ten}' phai gom 2 nam tang dan trong [1900, 2100]."
                 )
+        cac_khoang = sorted(self.giai_doan.items(), key=lambda m: (m[1][0], m[1][1]))
         for i in range(len(cac_khoang) - 1):
             ten1, (_, b1) = cac_khoang[i]
             ten2, (a2, _) = cac_khoang[i + 1]
             if a2 <= b1:
                 raise CauHinhKhongHopLeError(
                     f"Cac khoang giai_doan chong lap giua '{ten1}' va '{ten2}'."
+                )
+
+        for con, cha in (
+            (self.cot_openalex_khong_toan_null, self.cot_openalex_bat_buoc),
+            (self.cot_sjr_khong_toan_null, self.cot_sjr_lam_sach),
+            (self.cot_phan_tich_khong_toan_null, self.cot_phan_tich_bat_buoc),
+            (self.cot_quoc_gia_khong_toan_null, self.cot_quoc_gia_bat_buoc),
+        ):
+            if not set(con).issubset(cha):
+                raise CauHinhKhongHopLeError(
+                    f"Danh sach cot khong toan null chua cot ngoai tap bat buoc: {con}"
                 )
 
         if not self.cot_phan_tang or len(set(self.cot_phan_tang)) != len(self.cot_phan_tang):
@@ -256,7 +281,9 @@ class CauHinh:
                 nhom=_chuoi(da["nhom"], "du_an.nhom"),
                 thanh_vien=_ds_chuoi(da["thanh_vien"], "du_an.thanh_vien"),
                 cau_hoi=_chuoi(da["cau_hoi"], "du_an.cau_hoi"),
-                nguon_du_lieu=tuple(dict(m) for m in da["nguon_du_lieu"]),
+                nguon_du_lieu=tuple(
+                    _anh_xa_chuoi(m, "du_an.nguon_du_lieu") for m in da["nguon_du_lieu"]
+                ),
                 du_lieu_tho=Path(_chuoi(dd["du_lieu_tho"], "duong_dan.du_lieu_tho")),
                 du_lieu_trung_gian=Path(
                     _chuoi(dd["du_lieu_trung_gian"], "duong_dan.du_lieu_trung_gian")
