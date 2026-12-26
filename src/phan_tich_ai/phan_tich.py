@@ -871,10 +871,12 @@ class BoPhanTich:
             "lift_raw_ci_cao": lam_tron(khoang_tin_cay["lift_raw_pct"][1], so_chu_so),
             "lift_adjusted_ci_thap": lam_tron(khoang_tin_cay["lift_adjusted_pct"][0], so_chu_so),
             "lift_adjusted_ci_cao": lam_tron(khoang_tin_cay["lift_adjusted_pct"][1], so_chu_so),
-            "ty_trong_ci_thap": lam_tron(
+            "ty_trong_mac_tap_chi_ci_thap": lam_tron(
                 khoang_tin_cay["ty_trong_mac_tap_chi_pct"][0], so_chu_so
             ),
-            "ty_trong_ci_cao": lam_tron(khoang_tin_cay["ty_trong_mac_tap_chi_pct"][1], so_chu_so),
+            "ty_trong_mac_tap_chi_ci_cao": lam_tron(
+                khoang_tin_cay["ty_trong_mac_tap_chi_pct"][1], so_chu_so
+            ),
         }
 
     def _cac_giai_doan_cho_b1(self, bang_chi_so: pd.DataFrame) -> list[tuple[pd.DataFrame, str]]:
@@ -890,21 +892,19 @@ class BoPhanTich:
         nhan_giai_doan = bang_chi_so["giai_doan"].astype(str)
         nhan_co_trong_du_lieu = set(bang_chi_so["giai_doan"].dropna().astype(str).unique())
 
-        # Uu tien: giai doan khai bao trong cau hinh, vd. {"truoc": (2018, 2021)} -> "2018-2021".
-        giai_doan_cau_hinh = {}
+        # Uu tien: giai doan khai bao trong cau hinh.
+        # Ho tro ca hai quy uoc nhan trong cot `giai_doan`: "2018-2021" va khoa "truoc".
+        giai_doan_khop: list[tuple[set[str], str]] = []
         for ten, (nam_bat_dau, nam_ket_thuc) in self._cau_hinh.giai_doan.items():
-            nhan = f"{nam_bat_dau}-{nam_ket_thuc}"
-            giai_doan_cau_hinh[nhan] = f"ky_{ten}_{nam_bat_dau}_{nam_ket_thuc}"
-        giai_doan_khop = [
-            (nhan, ma_pham_vi)
-            for nhan, ma_pham_vi in giai_doan_cau_hinh.items()
-            if nhan in nhan_co_trong_du_lieu
-        ]
+            ung_vien = {f"{nam_bat_dau}-{nam_ket_thuc}", str(ten)}
+            khop = ung_vien & nhan_co_trong_du_lieu
+            if khop:
+                giai_doan_khop.append((khop, f"ky_{ten}_{nam_bat_dau}_{nam_ket_thuc}"))
 
         cac_giai_doan: list[tuple[pd.DataFrame, str]] = []
         if giai_doan_khop:
-            for nhan, ma_pham_vi in giai_doan_khop:
-                cac_giai_doan.append((bang_chi_so.loc[nhan_giai_doan == nhan], ma_pham_vi))
+            for tap_nhan, ma_pham_vi in giai_doan_khop:
+                cac_giai_doan.append((bang_chi_so.loc[nhan_giai_doan.isin(tap_nhan)], ma_pham_vi))
             return cac_giai_doan
 
         # Du phong: lay moi nhan giai_doan co trong du lieu, sap theo nam bat dau.
@@ -1299,12 +1299,17 @@ class BoPhanTich:
         bang_co_quoc_gia = bang_co_quoc_gia.dropna(subset=["_intl_b"])
         ty_le_quoc_te_theo_nam = bang_co_quoc_gia.groupby("year")["_intl_b"].mean() * 100.0
 
-        # Buoc 3: moi nam mot dong.
+        # Buoc 3: moi nam mot dong (hien thi ro khoang nam "2018-2021" thay vi khoa "truoc").
+        anh_xa_giai_doan = {
+            str(ten): f"{nam_bat_dau}-{nam_ket_thuc}"
+            for ten, (nam_bat_dau, nam_ket_thuc) in self._cau_hinh.giai_doan.items()
+        }
         cac_dong = []
         for nam in sorted(tong_bai_theo_nam.index):
+            nhan_gd_goc = str(giai_doan_theo_nam.loc[nam])
             dong: dict[str, Any] = {
                 "year": int(nam),
-                "giai_doan": str(giai_doan_theo_nam.loc[nam]),
+                "giai_doan": anh_xa_giai_doan.get(nhan_gd_goc, nhan_gd_goc),
                 "total_works": int(tong_bai_theo_nam.loc[nam]),
                 "intl_collab_pct": lam_tron(ty_le_quoc_te_theo_nam.get(nam, _NAN), so_chu_so),
             }
@@ -1445,18 +1450,25 @@ class BoPhanTich:
             if cot_b1 in b1.columns:
                 tom_tat[khoa_tom_tat] = lam_tron(dong_toan_giai_doan[cot_b1], so_chu_so_pct, True)
 
-        # Phan 3: khoang tin cay [can duoi, can tren].
+        # Phan 3: khoang tin cay [can duoi, can tren] (ho tro ca ten cot moi va cu).
         khoa_sang_cap_cot_ci = {
-            "muc_vuot_troi_tho_ci_pct": ("lift_raw_ci_thap", "lift_raw_ci_cao"),
-            "muc_vuot_troi_sau_khu_nhieu_ci_pct": ("lift_adjusted_ci_thap", "lift_adjusted_ci_cao"),
-            "ty_trong_mac_tap_chi_ci_pct": ("ty_trong_ci_thap", "ty_trong_ci_cao"),
+            "muc_vuot_troi_tho_ci_pct": [("lift_raw_ci_thap", "lift_raw_ci_cao")],
+            "muc_vuot_troi_sau_khu_nhieu_ci_pct": [
+                ("lift_adjusted_ci_thap", "lift_adjusted_ci_cao")
+            ],
+            "ty_trong_mac_tap_chi_ci_pct": [
+                ("ty_trong_mac_tap_chi_ci_thap", "ty_trong_mac_tap_chi_ci_cao"),
+                ("ty_trong_ci_thap", "ty_trong_ci_cao"),
+            ],
         }
-        for khoa_tom_tat, (cot_thap, cot_cao) in khoa_sang_cap_cot_ci.items():
-            if cot_thap in b1.columns and cot_cao in b1.columns:
-                tom_tat[khoa_tom_tat] = [
-                    lam_tron(dong_toan_giai_doan[cot_thap], so_chu_so_pct, True),
-                    lam_tron(dong_toan_giai_doan[cot_cao], so_chu_so_pct, True),
-                ]
+        for khoa_tom_tat, cac_cap_cot in khoa_sang_cap_cot_ci.items():
+            for cot_thap, cot_cao in cac_cap_cot:
+                if cot_thap in b1.columns and cot_cao in b1.columns:
+                    tom_tat[khoa_tom_tat] = [
+                        lam_tron(dong_toan_giai_doan[cot_thap], so_chu_so_pct, True),
+                        lam_tron(dong_toan_giai_doan[cot_cao], so_chu_so_pct, True),
+                    ]
+                    break
 
         # Phan 4: ket qua doi chung bo nam cuoi (neu co).
         la_dong_doi_chung = b1["pham_vi"].astype(str).str.startswith("doi_chung_bo_")
