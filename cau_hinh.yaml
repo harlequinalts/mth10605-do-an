@@ -31,7 +31,7 @@ tep:
     work_country: "work_country_sach.parquet"
     thong_ke_lam_sach: "thong_ke_lam_sach.json"
   bang:
-    b1: "b1_khu_nhieu_fwci_tong_the.csv"
+    b1: "b1_khu_nhieu_fwci.csv"
     b2: "b2_fwci_theo_quartile_topic.csv"
     b3: "b3_quoc_gia_fwci_va_sjr.csv"
     b4: "b4_xu_huong_7nhom_nam.csv"

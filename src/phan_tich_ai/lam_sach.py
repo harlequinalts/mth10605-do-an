@@ -71,10 +71,6 @@ from .lop_co_so import BoNapDuLieu, LoiDuLieu, LoiKhopKhoaError
 # Danh sach ten cot so thap phan dinh dang chau Au (dung dau phay ',', can doi sang '.')
 # co the xuat hien trong tep CSV SCImagoJR:
 # 2 cot dau bat buoc phuc vu phan tich, 2 cot sau la cot mo rong (neu co se dem kieu_sai)
-_COT_THAP_PHAN_SJR_BAT_BUOC: tuple[str, ...] = (
-    "SJR",
-    "Citations / Doc. (2years)",
-)
 _COT_THAP_PHAN_SJR_MO_RONG: tuple[str, ...] = (
     "Ref. / Doc.",
     "%Female",

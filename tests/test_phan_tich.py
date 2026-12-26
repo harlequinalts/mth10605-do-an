@@ -75,12 +75,12 @@ def _hai_tang_lech_co_cau() -> pd.DataFrame:
     })
 
 
-def test_khoi_tao_bang_rong_bao_loi() -> None:
+def test_tong_hop_khoi_tao_bang_rong_bao_loi() -> None:
     with pytest.raises(LoiDuLieu):
         BoPhanTich(pd.DataFrame())
 
 
-def test_tinh_fwci_jcr_va_sjr_bin() -> None:
+def test_tong_hop_tinh_fwci_jcr_va_sjr_bin() -> None:
     df_kq = BoPhanTich(_du_lieu_mau()).tinh_fwci_va_jcr()
     assert df_kq["FWCI"].mean() == pytest.approx(1.0)
     assert df_kq.loc[df_kq["work_id"] == "W1", "JCR_Ratio"].iloc[0] == pytest.approx(2.0)
@@ -89,7 +89,7 @@ def test_tinh_fwci_jcr_va_sjr_bin() -> None:
     assert set(df_kq.loc[df_kq["work_id"] != "W5", "sjr_bin"]) == {"SJR_2", "SJR_4"}
 
 
-def test_phan_ra_khu_nhieu_co_ban() -> None:
+def test_tra_loi_cau_hoi_phan_ra_khu_nhieu_co_ban() -> None:
     b1 = BoPhanTich(_du_lieu_mau()).phan_ra_khu_nhieu()
     assert list(b1["pham_vi"]) == ["toan_giai_doan_2022_2022", "ky_sau_2022_2025"]
     d = b1.iloc[0]
@@ -99,7 +99,7 @@ def test_phan_ra_khu_nhieu_co_ban() -> None:
     assert pd.notna(d["ty_trong_mac_tap_chi_pct"])
 
 
-def test_bang_xu_huong_nam_tong_hop_va_tra_loi() -> None:
+def test_tong_hop_bang_xu_huong_nam_va_tra_loi() -> None:
     df = _du_lieu_mau()
     b4 = BoPhanTich(df).bang_xu_huong_nam()
     assert list(b4["year"]) == [2022]
@@ -113,7 +113,7 @@ def test_bang_xu_huong_nam_tong_hop_va_tra_loi() -> None:
     assert tl["muc_vuot_troi_tho_pct"] == pytest.approx(50.0, abs=1e-3)
 
 
-def test_bang_quartile_topic() -> None:
+def test_tong_hop_bang_quartile_topic() -> None:
     b2 = BoPhanTich(_du_lieu_mau()).bang_quartile_topic()
     assert list(b2["quartile"]) == ["Q1", "Q2"]
 
@@ -131,7 +131,7 @@ def test_bang_quartile_topic() -> None:
     assert q2["jcr_ratio_median"] == pytest.approx(3.0)
 
 
-def test_bang_quoc_gia() -> None:
+def test_tong_hop_bang_quoc_gia() -> None:
     ch = replace(CauHinh.mac_dinh(), so_bai_toi_thieu=1)
     b3 = BoPhanTich(_du_lieu_mau(), _quoc_gia_mau(), ch).bang_quoc_gia()
     assert list(b3["country_code"]) == ["VN", "US"]
@@ -154,7 +154,7 @@ def test_bang_quoc_gia() -> None:
     assert us["ty_le_vung_chung_pct"] == pytest.approx(0.0)
 
 
-def test_bang_quoc_gia_loc_nguong_va_thieu_bang() -> None:
+def test_tong_hop_bang_quoc_gia_loc_nguong_va_thieu_bang() -> None:
     ch = replace(CauHinh.mac_dinh(), so_bai_toi_thieu=3)
     b3 = BoPhanTich(_du_lieu_mau(), _quoc_gia_mau(), ch).bang_quoc_gia()
     assert list(b3["country_code"]) == ["VN"]
@@ -170,7 +170,7 @@ def test_bang_quoc_gia_loc_nguong_va_thieu_bang() -> None:
         ("noi_dia", 83.3333, 1.50, 1.25),
     ],
 )
-def test_phan_ra_kitagawa_theo_tung_chuan(
+def test_tra_loi_cau_hoi_kitagawa_theo_tung_chuan(
     chuan: str, lift_adjusted: float, co_cau: float, trong_tang: float
 ) -> None:
     kq = BoPhanTich.phan_ra_tang(_hai_tang_lech_co_cau(), ["tang"], chuan=chuan)
@@ -182,12 +182,12 @@ def test_phan_ra_kitagawa_theo_tung_chuan(
     assert kq["ty_trong_mac_tap_chi_pct"] == pytest.approx(co_cau / 2.75 * 100.0)
 
 
-def test_phan_ra_chuan_khong_hop_le_bao_loi() -> None:
+def test_tra_loi_cau_hoi_chuan_khong_hop_le_bao_loi() -> None:
     with pytest.raises(CauHinhKhongHopLeError):
         BoPhanTich.phan_ra_tang(_hai_tang_lech_co_cau(), ["tang"], chuan="sai")
 
 
-def test_bootstrap_phan_ra() -> None:
+def test_tra_loi_cau_hoi_bootstrap_phan_ra() -> None:
     df = pd.concat([_hai_tang_lech_co_cau()] * 25, ignore_index=True)
     diem = BoPhanTich.phan_ra_tang(df, ["tang"])
     ci = BoPhanTich.bootstrap_phan_ra(df, ["tang"], so_lan=200, seed=1)
@@ -202,7 +202,7 @@ def test_bootstrap_phan_ra() -> None:
 
 
 @pytest.mark.parametrize("seed", [True, 1.5, "1"])
-def test_seed_khong_phai_so_nguyen_bao_loi(seed: object) -> None:
+def test_tra_loi_cau_hoi_seed_khong_phai_so_nguyen_bao_loi(seed: object) -> None:
     ch = replace(CauHinh.mac_dinh())
     # Bo qua kiem dinh cua CauHinh de kiem tra rieng BoPhanTich.
     object.__setattr__(ch, "seed", seed)

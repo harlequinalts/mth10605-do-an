@@ -658,27 +658,6 @@ class BoPhanTich:
         )
 
     @staticmethod
-    def _tinh_lift_phan_tang(
-        df_hop_le: pd.DataFrame, cot_tang: list[str]
-    ) -> tuple[float, float, float]:
-        """Lop vo tuong thich nguoc cho ma/kiem thu cu; dung phan_ra_tang cho ma moi.
-
-        Tham so:
-            df_hop_le: Bang bai hop le co _intl_bool va FWCI.
-            cot_tang: Danh sach cot tang.
-        Tra ve:
-            (lift_raw_pct, lift_adjusted_pct, ty_trong_mac_tap_chi_pct) theo dinh nghia moi.
-        Ngoai le:
-            KeyError khi thieu cot.
-        """
-        ket_qua = BoPhanTich.phan_ra_tang(df_hop_le, cot_tang)
-        return (
-            ket_qua["lift_raw_pct"],
-            ket_qua["lift_adjusted_pct"],
-            ket_qua["ty_trong_mac_tap_chi_pct"],
-        )
-
-    @staticmethod
     def bootstrap_phan_ra(
         df: pd.DataFrame,
         cot_tang: list[str],
