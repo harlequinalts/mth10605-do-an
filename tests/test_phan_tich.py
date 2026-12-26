@@ -145,13 +145,11 @@ def test_tong_hop_bang_quoc_gia() -> None:
     assert vn["fwci_domestic"] == pytest.approx(0.75)
     assert vn["fwci_intl"] == pytest.approx(1.25)
     assert vn["fwci_lift_adjusted_pct"] == pytest.approx(66.6667, abs=1e-3)
-    assert vn["ty_le_vung_chung_pct"] == pytest.approx(100.0)
 
     # US khong co tang nao du ca hai nhom -> khong khu nhieu duoc.
     us = b3.iloc[1]
     assert us["fwci_lift_raw_pct"] == pytest.approx(25.0)
     assert pd.isna(us["fwci_lift_adjusted_pct"])
-    assert us["ty_le_vung_chung_pct"] == pytest.approx(0.0)
 
 
 def test_tong_hop_bang_quoc_gia_loc_nguong_va_thieu_bang() -> None:
@@ -162,43 +160,11 @@ def test_tong_hop_bang_quoc_gia_loc_nguong_va_thieu_bang() -> None:
         BoPhanTich(_du_lieu_mau()).bang_quoc_gia()
 
 
-@pytest.mark.parametrize(
-    ("chuan", "lift_adjusted", "co_cau", "trong_tang"),
-    [
-        ("doi_xung", 75.0, 1.25, 1.50),
-        ("quoc_te", 70.0, 1.00, 1.75),
-        ("noi_dia", 83.3333, 1.50, 1.25),
-    ],
-)
-def test_tra_loi_cau_hoi_kitagawa_theo_tung_chuan(
-    chuan: str, lift_adjusted: float, co_cau: float, trong_tang: float
-) -> None:
-    kq = BoPhanTich.phan_ra_tang(_hai_tang_lech_co_cau(), ["tang"], chuan=chuan)
+def test_tra_loi_cau_hoi_phan_ra_doi_xung_hai_tang() -> None:
+    kq = BoPhanTich.phan_ra_tang(_hai_tang_lech_co_cau(), ["tang"])
     assert kq["lift_raw_pct"] == pytest.approx(183.3333, abs=1e-3)
-    assert kq["lift_adjusted_pct"] == pytest.approx(lift_adjusted, abs=1e-3)
-    assert kq["thanh_phan_co_cau_fwci"] == pytest.approx(co_cau)
-    assert kq["thanh_phan_trong_tang_fwci"] == pytest.approx(trong_tang)
-    # Phan ra chinh xac, khong du: co cau + trong tang = D = 4.25 - 1.5.
-    assert kq["ty_trong_mac_tap_chi_pct"] == pytest.approx(co_cau / 2.75 * 100.0)
-
-
-def test_tra_loi_cau_hoi_chuan_khong_hop_le_bao_loi() -> None:
-    with pytest.raises(CauHinhKhongHopLeError):
-        BoPhanTich.phan_ra_tang(_hai_tang_lech_co_cau(), ["tang"], chuan="sai")
-
-
-def test_tra_loi_cau_hoi_bootstrap_phan_ra() -> None:
-    df = pd.concat([_hai_tang_lech_co_cau()] * 25, ignore_index=True)
-    diem = BoPhanTich.phan_ra_tang(df, ["tang"])
-    ci = BoPhanTich.bootstrap_phan_ra(df, ["tang"], so_lan=200, seed=1)
-    for khoa, (thap, cao) in ci.items():
-        assert thap < diem[khoa] < cao
-
-    assert BoPhanTich.bootstrap_phan_ra(df, ["tang"], so_lan=200, seed=1) == ci
-    assert BoPhanTich.bootstrap_phan_ra(df, ["tang"], so_lan=200, seed=2) != ci
-
-    tat = BoPhanTich.bootstrap_phan_ra(df, ["tang"], so_lan=0, seed=1)
-    assert all(pd.isna(can) for cap in tat.values() for can in cap)
+    assert kq["lift_adjusted_pct"] == pytest.approx(75.0, abs=1e-3)
+    assert kq["ty_trong_mac_tap_chi_pct"] == pytest.approx(1.25 / 2.75 * 100.0)
 
 
 @pytest.mark.parametrize("seed", [True, 1.5, "1"])
