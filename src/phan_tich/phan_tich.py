@@ -1,5 +1,3 @@
-"""Mo-dun phan tich: FWCI, JCR_Ratio, phan vi SJR, khu nhieu tang va 4 bang b1..b4."""
-
 from __future__ import annotations
 
 from pathlib import Path
