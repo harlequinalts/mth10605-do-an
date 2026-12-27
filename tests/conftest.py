@@ -56,8 +56,8 @@ def tao_df_sjr_mau(rows: list[dict[str, object]] | None = None) -> pd.DataFrame:
 @pytest.fixture(scope="session")
 def du_lieu_sach_mau() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Nap va lam sach 2 tep mau tho trong tests/du_lieu_mau/."""
-    from phan_tich_ai import nap_du_lieu
-    from phan_tich_ai.lam_sach import BoLamSach
+    from phan_tich import nap_du_lieu
+    from phan_tich.lam_sach import BoLamSach
 
     df_oa = nap_du_lieu(THU_MUC_MAU / "mau_oa_tho.json")
     df_sjr = nap_du_lieu(THU_MUC_MAU / "mau_sjr_tho.csv")

@@ -18,7 +18,7 @@ _COT_JSON_OA = ("issn", "authorships")
 
 def _thiet_lap_nhat_ky(duong_dan_log: Path, che_do: str) -> logging.Logger:
     duong_dan_log.parent.mkdir(parents=True, exist_ok=True)
-    logger = logging.getLogger("phan_tich_ai")
+    logger = logging.getLogger("phan_tich")
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
     bo_ghi = logging.FileHandler(duong_dan_log, mode=che_do, encoding="utf-8")
@@ -30,7 +30,7 @@ def _thiet_lap_nhat_ky(duong_dan_log: Path, che_do: str) -> logging.Logger:
 
 
 def _doc_parquet(duong_dan: Path, buoc_truoc: str) -> pd.DataFrame:
-    from phan_tich_ai.lop_co_so import LoiDuLieu
+    from phan_tich.lop_co_so import LoiDuLieu
 
     if not duong_dan.is_file():
         raise LoiDuLieu(f"Chua co tep '{duong_dan}'. Hay chay '--giai-doan {buoc_truoc}' truoc.")
@@ -38,7 +38,7 @@ def _doc_parquet(duong_dan: Path, buoc_truoc: str) -> pd.DataFrame:
 
 
 def _chay_nap(ch: Any, logger: logging.Logger) -> tuple[pd.DataFrame, pd.DataFrame]:
-    from phan_tich_ai.nap import NapOpenAlex, NapSjr
+    from phan_tich.nap import NapOpenAlex, NapSjr
 
     logger.info("Bat dau giai doan: nap | cau_hinh=%r", ch)
     ch.du_lieu_trung_gian.mkdir(parents=True, exist_ok=True)
@@ -70,7 +70,7 @@ def _chay_lam_sach(
     df_oa: pd.DataFrame | None = None,
     df_sjr: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int], int]:
-    from phan_tich_ai.lam_sach import BoLamSach
+    from phan_tich.lam_sach import BoLamSach
 
     logger.info("Bat dau giai doan: lam-sach")
     tep_oa = ch.du_lieu_trung_gian / ch.tep_trung_gian["openalex"]
@@ -122,7 +122,7 @@ def _chay_phan_tich(
     works: pd.DataFrame | None = None,
     wc: pd.DataFrame | None = None,
 ) -> tuple[dict[str, pd.DataFrame], dict[str, object]]:
-    from phan_tich_ai.phan_tich import BoPhanTich
+    from phan_tich.phan_tich import BoPhanTich
 
     logger.info("Bat dau giai doan: phan-tich")
     tep_works = ch.du_lieu_sach / ch.tep_sach["works"]
@@ -153,8 +153,8 @@ def _chay_bieu_do(
     logger: logging.Logger,
     cac_bang: dict[str, pd.DataFrame] | None = None,
 ) -> tuple[list[Path], dict[str, pd.DataFrame]]:
-    from phan_tich_ai.bieu_do import BoVeBieuDo
-    from phan_tich_ai.lop_co_so import LoiDuLieu
+    from phan_tich.bieu_do import BoVeBieuDo
+    from phan_tich.lop_co_so import LoiDuLieu
 
     logger.info("Bat dau giai doan: bieu-do")
     if cac_bang is None:
@@ -173,7 +173,7 @@ def _chay_bieu_do(
 
 
 def _doc_meta_lam_sach(ch: Any) -> tuple[dict[str, int], int, int]:
-    from phan_tich_ai.lop_co_so import LoiDuLieu
+    from phan_tich.lop_co_so import LoiDuLieu
 
     meta_tep = ch.du_lieu_sach / ch.tep_sach["thong_ke_lam_sach"]
     if not meta_tep.is_file():
@@ -230,9 +230,9 @@ def main(argv: list[str] | None = None) -> int:
     if str(src_dir) not in sys.path:
         sys.path.insert(0, str(src_dir))
 
-    from phan_tich_ai.cau_hinh import CauHinh
-    from phan_tich_ai.lop_co_so import LoiDuLieu
-    from phan_tich_ai.phan_tich import BoPhanTich
+    from phan_tich.cau_hinh import CauHinh
+    from phan_tich.lop_co_so import LoiDuLieu
+    from phan_tich.phan_tich import BoPhanTich
 
     parser = argparse.ArgumentParser(description="Phan tich cong bo AI (OpenAlex + SCImagoJR).")
     parser.add_argument(

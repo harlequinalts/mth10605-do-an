@@ -11,9 +11,9 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from phan_tich_ai.cau_hinh import CauHinh
-from phan_tich_ai.lop_co_so import CauHinhKhongHopLeError, LoiDuLieu
-from phan_tich_ai.phan_tich import BoPhanTich, tong_hop, tra_loi_cau_hoi
+from phan_tich.cau_hinh import CauHinh
+from phan_tich.lop_co_so import CauHinhKhongHopLeError, LoiDuLieu
+from phan_tich.phan_tich import BoPhanTich, tong_hop, tra_loi_cau_hoi
 
 
 def _du_lieu_mau() -> pd.DataFrame:

@@ -8,15 +8,15 @@ import pandas as pd
 import pytest
 import yaml
 
-from phan_tich_ai import nap_du_lieu
-from phan_tich_ai.cau_hinh import CauHinh
-from phan_tich_ai.lop_co_so import (
+from phan_tich import nap_du_lieu
+from phan_tich.cau_hinh import CauHinh
+from phan_tich.lop_co_so import (
     BoNapDuLieu,
     CauHinhKhongHopLeError,
     LoiDuLieu,
     ThieuCotError,
 )
-from phan_tich_ai.nap import NapOpenAlex, NapSjr
+from phan_tich.nap import NapOpenAlex, NapSjr
 from tests.conftest import THU_MUC_MAU, tao_ban_ghi_oa
 
 

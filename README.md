@@ -92,7 +92,7 @@ pytest -q
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 
-*(Lưu ý về giao diện 6 hàm công khai trong `phan_tich_ai`: các hàm `tong_hop`, `tra_loi_cau_hoi` và `ve_bieu_do` nhận đầu vào là bảng đã hợp nhất hai nguồn `works_sach`; riêng `ve_bieu_do(works_sach, thu_muc_ra)` xuất `3` hình `h1, h2, h4`, còn để xuất đủ cả `4` hình gồm `h3` theo quốc gia thì gọi `BoVeBieuDo.ve_tat_ca` hoặc chạy qua `chay.py`.)*
+*(Lưu ý về giao diện 6 hàm công khai trong `phan_tich`: các hàm `tong_hop`, `tra_loi_cau_hoi` và `ve_bieu_do` nhận đầu vào là bảng đã hợp nhất hai nguồn `works_sach`; riêng `ve_bieu_do(works_sach, thu_muc_ra)` xuất `3` hình `h1, h2, h4`, còn để xuất đủ cả `4` hình gồm `h3` theo quốc gia thì gọi `BoVeBieuDo.ve_tat_ca` hoặc chạy qua `chay.py`.)*
 
 ## Cau truc thu muc
 
@@ -110,7 +110,7 @@ mth10605-do-an/
 │   ├── external/                    # Bang tra cuu ngoai (neu bo sung)
 │   ├── interim/                     # openalex_tho.parquet, sjr_tho.parquet
 │   └── processed/                   # works_sach.parquet, work_country_sach.parquet
-├── src/phan_tich_ai/
+├── src/phan_tich/
 │   ├── __init__.py                  # Tai xuat dung 6 ham cong khai bat buoc
 │   ├── lop_co_so.py                 # 5 lop ngoai le & lop truu tuong BoNapDuLieu(ABC)
 │   ├── cau_hinh.py                  # Lop CauHinh doc & kiem dinh cau_hinh.yaml
@@ -142,18 +142,18 @@ mth10605-do-an/
 
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 | --- | --- | --- |
-| `LoiDuLieu` | `src/phan_tich_ai/lop_co_so.py` | Lớp ngoại lệ gốc kế thừa `Exception` cho mọi lỗi dữ liệu để CLI bắt gọn và thoát mã `1` không in traceback. |
-| `ThieuCotError` | `src/phan_tich_ai/lop_co_so.py` | Báo hiệu bảng dữ liệu đầu vào thiếu một hoặc nhiều cột bắt buộc theo lược đồ cấu hình. |
-| `LoiKhopKhoaError` | `src/phan_tich_ai/lop_co_so.py` | Báo hiệu phép ghép hai nguồn bị trùng khóa `(issn_key, year)` hoặc làm sai lệch số dòng ngoài ý muốn. |
-| `CauHinhKhongHopLeError` | `src/phan_tich_ai/lop_co_so.py` | Báo hiệu tệp `cau_hinh.yaml` thiếu khối/khóa bắt buộc hoặc có giá trị ngoài miền hợp lệ. |
-| `KhongTimThayBangError` | `src/phan_tich_ai/lop_co_so.py` | Báo hiệu mã bảng kết quả yêu cầu (`b1`..`b4`) chưa tồn tại khi truy xuất qua `BoPhanTich.__getitem__`. |
-| `BoNapDuLieu` | `src/phan_tich_ai/lop_co_so.py` | Lớp trừu tượng (`abc.ABC`) định nghĩa giao diện nạp chuẩn `nap()`, điều phối `nap_tu_duong_dan()` và kiểm tra cột/bảng. |
-| `CauHinh` | `src/phan_tich_ai/cau_hinh.py` | Đọc, kiểm định toàn bộ đường dẫn, cột, ngưỡng phân tích, nhãn/màu biểu đồ và hạt giống tái lập từ `cau_hinh.yaml`. |
-| `NapOpenAlex` | `src/phan_tich_ai/nap.py` | Lớp con của `BoNapDuLieu` đọc và chuẩn hóa sơ bộ một tệp hoặc thư mục tệp JSON OpenAlex. |
-| `NapSjr` | `src/phan_tich_ai/nap.py` | Lớp con của `BoNapDuLieu` đọc CSV SCImagoJR, loại cột `Publisher.1`, chuẩn hóa `total_docs_year` và gắn cột `year`. |
-| `BoLamSach` | `src/phan_tich_ai/lam_sach.py` | Làm sạch 4 khuyết tật, ghép hai nguồn hai vòng ưu tiên `sjr_score`, phân 7 nhóm kênh và kiểm định trước–sau. |
-| `BoPhanTich` | `src/phan_tich_ai/phan_tich.py` | Tính vector hóa `FWCI`, `JCR_Ratio`, phân vị `SJR`, phân rã khử nhiễu tầng (Kitagawa đối xứng) và xuất bốn bảng `b1..b4`. |
-| `BoVeBieuDo` | `src/phan_tich_ai/bieu_do.py` | Dựng và xuất bốn biểu đồ PNG chuẩn trình bày (`>= 150 dpi`, backend `Agg`) từ bốn bảng kết quả `b1..b4`. |
+| `LoiDuLieu` | `src/phan_tich/lop_co_so.py` | Lớp ngoại lệ gốc kế thừa `Exception` cho mọi lỗi dữ liệu để CLI bắt gọn và thoát mã `1` không in traceback. |
+| `ThieuCotError` | `src/phan_tich/lop_co_so.py` | Báo hiệu bảng dữ liệu đầu vào thiếu một hoặc nhiều cột bắt buộc theo lược đồ cấu hình. |
+| `LoiKhopKhoaError` | `src/phan_tich/lop_co_so.py` | Báo hiệu phép ghép hai nguồn bị trùng khóa `(issn_key, year)` hoặc làm sai lệch số dòng ngoài ý muốn. |
+| `CauHinhKhongHopLeError` | `src/phan_tich/lop_co_so.py` | Báo hiệu tệp `cau_hinh.yaml` thiếu khối/khóa bắt buộc hoặc có giá trị ngoài miền hợp lệ. |
+| `KhongTimThayBangError` | `src/phan_tich/lop_co_so.py` | Báo hiệu mã bảng kết quả yêu cầu (`b1`..`b4`) chưa tồn tại khi truy xuất qua `BoPhanTich.__getitem__`. |
+| `BoNapDuLieu` | `src/phan_tich/lop_co_so.py` | Lớp trừu tượng (`abc.ABC`) định nghĩa giao diện nạp chuẩn `nap()`, điều phối `nap_tu_duong_dan()` và kiểm tra cột/bảng. |
+| `CauHinh` | `src/phan_tich/cau_hinh.py` | Đọc, kiểm định toàn bộ đường dẫn, cột, ngưỡng phân tích, nhãn/màu biểu đồ và hạt giống tái lập từ `cau_hinh.yaml`. |
+| `NapOpenAlex` | `src/phan_tich/nap.py` | Lớp con của `BoNapDuLieu` đọc và chuẩn hóa sơ bộ một tệp hoặc thư mục tệp JSON OpenAlex. |
+| `NapSjr` | `src/phan_tich/nap.py` | Lớp con của `BoNapDuLieu` đọc CSV SCImagoJR, loại cột `Publisher.1`, chuẩn hóa `total_docs_year` và gắn cột `year`. |
+| `BoLamSach` | `src/phan_tich/lam_sach.py` | Làm sạch 4 khuyết tật, ghép hai nguồn hai vòng ưu tiên `sjr_score`, phân 7 nhóm kênh và kiểm định trước–sau. |
+| `BoPhanTich` | `src/phan_tich/phan_tich.py` | Tính vector hóa `FWCI`, `JCR_Ratio`, phân vị `SJR`, phân rã khử nhiễu tầng (Kitagawa đối xứng) và xuất bốn bảng `b1..b4`. |
+| `BoVeBieuDo` | `src/phan_tich/bieu_do.py` | Dựng và xuất bốn biểu đồ PNG chuẩn trình bày (`>= 150 dpi`, backend `Agg`) từ bốn bảng kết quả `b1..b4`. |
 
 ## Quyet dinh lam sach du lieu
 
@@ -173,7 +173,7 @@ Toàn bộ số liệu dưới đây trùng khớp 100% với `ket_qua/tom_tat.j
 - **Tổng quy mô dữ liệu sạch**: `50.835` bài báo AI (2018–2025), trong đó **`32.502` bài** có thông tin quốc gia tác giả (`41.034` dòng bài–quốc gia, tổng `weight = 32.502,0`).
 - **Mức vượt trội thô (`lift_raw_pct`)**: Bài hợp tác quốc tế có `FWCI` trung bình **`2,6548`** so với **`1,1530`** của bài nội địa — cao hơn **`+130,24%`** (`JCR_Ratio` trung vị: `4,0404` vs `3,2258`).
 - **Mức vượt trội sau khử nhiễu (`lift_adjusted_pct`)**: So sánh trong cùng tầng `(nhom_phan_hang × sjr_bin [gồm No_SJR] × primary_topic_id)` bằng phân rã Kitagawa đối xứng trên vùng chung, mức vượt trội thực còn **`+76,01%`**.
-- **Tỷ trọng giải thích bởi "mác tạp chí/kênh công bố" (`ty_trong_mac_tap_chi_pct`)**: **`31,15%`** chênh lệch tuyệt đối đến từ việc bài hợp tác quốc tế tập trung nhiều hơn ở kênh uy tín cao (`Q1–Q2`, điểm `SJR` cao); **`68,85%`** còn lại là lợi thế cộng hưởng thực của hợp tác quốc tế trong cùng tầng.
+- **Tỷ trọng giải thích bởi "mác tạp chí/kênh công bố" (`ty_trong_mac_tap_chi_pct`)**: **`31,15%`** chênh lệch tuyệt đối đến từ việc bài hợp tác quốc tế tập trung nhiều hơn ở kênh uy tín cao (`Q1–Q2`, điểm `SJR` cao); **`68,85%`** còn lại là phần chênh lệch thực của hợp tác quốc tế trong cùng tầng.
 - **Đối chứng độ trễ trích dẫn năm 2025 (`2018–2024`, `24.409` bài)**: Mức vượt trội thô **`+113,70%`** giảm xuống **`+65,28%`** sau khử nhiễu (mác tạp chí giải thích **`33,41%`**), và tăng mạnh từ kỳ `2018–2021` (**`+52,84%`**) sang kỳ `2022–2025` (**`+89,32%`**).
 - **Theo nhánh chủ đề & Quartile (`b2`)**: Hợp tác quốc tế vượt trội mạnh nhất ở **`Q1 × Natural Language Processing Techniques` (`+102,56%`)** và duy trì dương ổn định suốt `Q1–Q3`; tại `Q4`, lợi thế suy giảm mạnh hoặc đảo chiều (`-23,45%` ở Ethics AI, `-2,38%` ở NLP).
 - **Theo quốc gia (`b3`, `68` nước đạt sàn `>= 50` bài quy đổi `1/k`)**: Top 5 sản lượng quy đổi là `US` (`4.949,20`), `CN` (`3.675,75`), `IN` (`1.869,72`), `GB` (`1.660,74`), `DE` (`1.247,02`). Các nước có tỷ lệ `No_Rank` cao (`BR`, `IN`, `RU`, `ID`) có mức vượt trội thô rất lớn nhưng giảm mạnh sau khi khử nhiễu kênh và SJR.

@@ -1,4 +1,4 @@
-"""Bo kiem thu tu dong (pytest) cho mo-dun `src/phan_tich_ai/lam_sach.py`.
+"""Bo kiem thu tu dong (pytest) cho mo-dun `src/phan_tich/lam_sach.py`.
 
 Cac nhom ca kiem thu duoc bao phu day du theo muc 5.5 va Phu luc A cua de bai:
     1. Ca thuong cho `lam_sach` (OpenAlex va SCImagoJR), tinh bat bien dau vao
@@ -25,11 +25,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from phan_tich_ai import lam_sach, nap_du_lieu, thong_ke_lam_sach
-from phan_tich_ai.cau_hinh import CauHinh
-from phan_tich_ai.lam_sach import BoLamSach
-from phan_tich_ai.lop_co_so import LoiDuLieu, LoiKhopKhoaError, ThieuCotError
-from phan_tich_ai.phan_tich import BoPhanTich
+from phan_tich import lam_sach, nap_du_lieu, thong_ke_lam_sach
+from phan_tich.cau_hinh import CauHinh
+from phan_tich.lam_sach import BoLamSach
+from phan_tich.lop_co_so import LoiDuLieu, LoiKhopKhoaError, ThieuCotError
+from phan_tich.phan_tich import BoPhanTich
 from tests.conftest import THU_MUC_MAU, tao_ban_ghi_oa, tao_df_sjr_mau
 
 

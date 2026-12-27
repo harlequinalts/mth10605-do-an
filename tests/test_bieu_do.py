@@ -9,10 +9,10 @@ from typing import Any
 import pandas as pd
 import pytest
 
-from phan_tich_ai.bieu_do import BoVeBieuDo, ve_bieu_do
-from phan_tich_ai.cau_hinh import CauHinh
-from phan_tich_ai.lop_co_so import LoiDuLieu
-from phan_tich_ai.phan_tich import BoPhanTich
+from phan_tich.bieu_do import BoVeBieuDo, ve_bieu_do
+from phan_tich.cau_hinh import CauHinh
+from phan_tich.lop_co_so import LoiDuLieu
+from phan_tich.phan_tich import BoPhanTich
 
 
 def test_ve_bieu_do_tao_tep_png_hop_le(tmp_path: Path, du_lieu_sach_mau: Any) -> None:
@@ -40,13 +40,13 @@ def test_ve_bieu_do_truyen_mot_dataframe(tmp_path: Path, du_lieu_sach_mau: Any) 
 
 
 def test_ve_bieu_do_khong_nap_matplotlib_khi_import() -> None:
-    """Kiem tra import phan_tich_ai khong gay tac dung phu nap matplotlib."""
+    """Kiem tra import phan_tich khong gay tac dung phu nap matplotlib."""
     goc = Path(__file__).resolve().parents[1]
     kq = subprocess.run(
         [
             sys.executable,
             "-c",
-            "import sys; sys.path.insert(0, 'src'); import phan_tich_ai; "
+            "import sys; sys.path.insert(0, 'src'); import phan_tich; "
             "assert 'matplotlib' not in sys.modules",
         ],
         cwd=str(goc),
