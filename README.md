@@ -20,7 +20,7 @@ Chương trình hợp nhất bắt buộc hai nguồn dữ liệu độc lập t
 - **Làm phẳng từ `primary_location.source`:** `source_type` (`source.type`), `source_name` (`source.display_name`), `issn_l` (`source.issn_l`), `issn` (`source.issn`).
 - **Rút gọn `authorships`:** mỗi phần tử tác giả chỉ giữ danh sách mã quốc gia `{"countries": [...]}` (đã loại bỏ thông tin cá nhân `author`, `institutions`, `raw_affiliation_strings`).
 
-Mô tả đầy đủ toàn bộ cột, đơn vị và miền giá trị được lưu tại `tai_lieu/tu_dien_du_lieu.md`.
+Mô tả đầy đủ toàn bộ cột, đơn vị và miền giá trị được lưu tại [tai_lieu/tu_dien_du_lieu.md](tai_lieu/tu_dien_du_lieu.md).
 
 ## Cach chay
 
@@ -92,7 +92,35 @@ pytest -q
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 
-*(Lưu ý về giao diện 6 hàm công khai trong `phan_tich`: các hàm `tong_hop`, `tra_loi_cau_hoi` và `ve_bieu_do` nhận đầu vào là bảng đã hợp nhất hai nguồn `works_sach`; riêng `ve_bieu_do(works_sach, thu_muc_ra)` xuất `3` hình `h1, h2, h4`, còn để xuất đủ cả `4` hình gồm `h3` theo quốc gia thì gọi `BoVeBieuDo.ve_tat_ca` hoặc chạy qua `chay.py`.)*
+4. **Cách gọi trực tiếp 6 hàm công khai trong gói `phan_tich`:**
+   - `nap_du_lieu(duong_dan)`: truyền **một tệp cụ thể** (`.json` OpenAlex hoặc `.csv` SCImagoJR) hoặc **thư mục chỉ chứa một loại tệp**. Không truyền thẳng `data/raw` vì thư mục này có cả `.json` và `.csv` (hàm sẽ báo `LoiDuLieu`).
+   - `lam_sach(df)` và `thong_ke_lam_sach(truoc, sau)`: làm sạch và đếm 4 nhóm khuyết tật trên từng bảng đơn lẻ (OpenAlex hoặc SCImagoJR).
+   - `tong_hop(df, theo)`, `tra_loi_cau_hoi(df)` và `ve_bieu_do(df, thu_muc_ra)`: nhận bảng **`works_sach` đã ghép đủ hai nguồn** (có đủ các cột `quartile`, `sjr_score`, `citations_per_doc_2y`, `nhom_phan_hang`) — tạo bằng `BoLamSach().ghep_va_phan_nhom(df_oa, df_sjr)` hoặc đọc từ `data/processed/works_sach.parquet` sau khi chạy `chay.py`. Riêng `ve_bieu_do(works_sach, thu_muc_ra)` xuất `3` hình `h1, h2, h4`; để xuất đủ cả `4` hình gồm `h3` theo quốc gia thì gọi `BoVeBieuDo.ve_tat_ca` hoặc chạy qua `chay.py`.
+
+```python
+import sys
+sys.path.insert(0, "src")
+
+from phan_tich import (
+    nap_du_lieu, lam_sach, thong_ke_lam_sach,
+    tong_hop, tra_loi_cau_hoi, ve_bieu_do,
+)
+from phan_tich.lam_sach import BoLamSach
+
+# 1. Nạp từng tệp đơn lẻ (hoặc thư mục chỉ chứa 1 loại tệp)
+df_oa = nap_du_lieu("data/raw/openalex_ai_works_2018.json")
+df_sjr = nap_du_lieu("data/raw/scimagojr_2018.csv")
+
+# 2. Làm sạch và thống kê trên bảng đơn lẻ
+df_oa_sach = lam_sach(df_oa)
+tk = thong_ke_lam_sach(df_oa, df_oa_sach)
+
+# 3. Ghép 2 nguồn để lấy works_sach rồi gọi các hàm phân tích & vẽ biểu đồ
+works_sach, _ = BoLamSach().ghep_va_phan_nhom(df_oa, df_sjr)
+bang_nhom = tong_hop(works_sach, ["nhom_phan_hang"])
+ket_qua = tra_loi_cau_hoi(works_sach)
+cac_hinh = ve_bieu_do(works_sach, "ket_qua/hinh_thu")
+```
 
 ## Cau truc thu muc
 
@@ -185,4 +213,3 @@ Toàn bộ số liệu dưới đây trùng khớp 100% với `ket_qua/tom_tat.j
 - **Thư viện chính**: `pandas==2.3.3`, `numpy==2.2.6`, `pyarrow==25.0.1`, `PyYAML==6.0.4`, `matplotlib==3.10.9`, `pytest==9.2.0`
 - **Seed tái lập (`seed`)**: `20262`
 - **Kiểm thử tự động (`pytest -q`)**: `38/38` ca đạt
-- **Thời gian chạy (`--giai-doan tat-ca`)**: `11,44` giây trên máy kiểm chứng
