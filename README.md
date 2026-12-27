@@ -1,10 +1,10 @@
 # Phân tầng khử nhiễu FWCI: Uy tín tạp chí vs Hợp tác quốc tế trong công bố AI (2018–2025)
 
-## Câu hỏi phân tích
+## Cau hoi phan tich
 
 Trong giai đoạn 2018–2025, chỉ số trích dẫn chuẩn hóa theo chủ đề–năm (FWCI) của bài báo AI hợp tác quốc tế ($k \ge 2$) cao hơn bài nội địa ($k = 1$) bao nhiêu phần trăm, và mức vượt trội đó còn lại bao nhiêu phần trăm sau khi khử ảnh hưởng của uy tín tạp chí (so sánh trong cùng nhóm phân hạng kênh, cùng phân vị điểm SJR và cùng chủ đề) trên ba nhánh chủ đề AI và các quốc gia dẫn đầu?
 
-## Nguồn dữ liệu
+## Nguon du lieu
 
 Chương trình hợp nhất bắt buộc hai nguồn dữ liệu độc lập theo khóa ghép `(issn_key, year)`:
 
@@ -22,7 +22,7 @@ Chương trình hợp nhất bắt buộc hai nguồn dữ liệu độc lập t
 
 Mô tả đầy đủ toàn bộ cột, đơn vị và miền giá trị được lưu tại `tai_lieu/tu_dien_du_lieu.md` (bổ sung cùng `BAO_CAO.pdf` và `SLIDE.pdf` trước khi nộp).
 
-## Cách chạy
+## Cach chay
 
 1. **Chuẩn bị 16 tệp dữ liệu thô** đặt vào thư mục chỉ đọc `data/raw/` (giữ nguyên bản gốc, không mở lưu lại bằng Excel):
    - **Cách nhanh để tái lập đúng từng con số trong `ket_qua/tom_tat.json`:** Dùng trực tiếp bộ 16 tệp snapshot đính kèm trong gói nộp `data/raw/` (do OpenAlex cập nhật lượt trích dẫn `cited_by_count` theo thời gian thực nên gọi lại API ở thời điểm khác sẽ cho số liệu mới hơn).
@@ -94,7 +94,7 @@ python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 
 *(Lưu ý về giao diện 6 hàm công khai trong `phan_tich_ai`: các hàm `tong_hop`, `tra_loi_cau_hoi` và `ve_bieu_do` nhận đầu vào là bảng đã hợp nhất hai nguồn `works_sach`; riêng `ve_bieu_do(works_sach, thu_muc_ra)` xuất `3` hình `h1, h2, h4`, còn để xuất đủ cả `4` hình gồm `h3` theo quốc gia thì gọi `BoVeBieuDo.ve_tat_ca` hoặc chạy qua `chay.py`.)*
 
-## Cấu trúc thư mục
+## Cau truc thu muc
 
 ```text
 mth10605-do-an/
@@ -138,7 +138,7 @@ mth10605-do-an/
     └── tu_dien_du_lieu.md
 ```
 
-## Danh sách lớp
+## Danh sach lop
 
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ mth10605-do-an/
 | `BoPhanTich` | `src/phan_tich_ai/phan_tich.py` | Tính vector hóa `FWCI`, `JCR_Ratio`, phân vị `SJR`, phân rã khử nhiễu tầng (Kitagawa đối xứng) và xuất bốn bảng `b1..b4`. |
 | `BoVeBieuDo` | `src/phan_tich_ai/bieu_do.py` | Dựng và xuất bốn biểu đồ PNG chuẩn trình bày (`>= 150 dpi`, backend `Agg`) từ bốn bảng kết quả `b1..b4`. |
 
-## Quyết định làm sạch dữ liệu
+## Quyet dinh lam sach du lieu
 
 Tổng hợp thống kê từ `ket_qua/tom_tat.json` (`thong_ke_lam_sach`): `gia_tri_thieu = 120.825`, `ban_ghi_trung = 48.294`, `kieu_sai = 1.094.918`, `danh_muc_chuan_hoa = 745.052`.
 
@@ -166,7 +166,7 @@ Tổng hợp thống kê từ `ket_qua/tom_tat.json` (`thong_ke_lam_sach`): `gia
 | **Kiểu dữ liệu sai (`1.094.918` ô)**: `50.835` ô `publication_date` dạng chuỗi (OpenAlex) cùng các ô số thập phân dùng dấu phẩy `,` kiểu châu Âu trên 4 cột SCImagoJR (`SJR`, `Citations / Doc. (2years)`, `Ref. / Doc.`, `%Female`). | Đổi `,` thành `.` rồi ép `float64` (giá trị rỗng thành `NaN`); ép `publication_date` sang `datetime64[ns]`. | Bắt buộc có kiểu số thực chuẩn để chia phân vị `SJR` theo hạng phần trăm (`rank(method="average", pct=True)`) và tính `JCR_Ratio` vector hóa bằng NumPy/pandas. |
 | **Danh mục chưa chuẩn hóa (`745.052` mục)**: mã `issn_l` có dấu `-`, `source_type` và mã quốc gia cần chuẩn hóa chữ hoa/thường (OpenAlex); chuỗi đa `Issn` không dấu `-`, cờ `Open Access` / `Open Access Diamond` dạng `"Yes"/"No"`, `SJR Best Quartile` và cột `Total Docs. (<năm>)` đổi tên theo năm (SCImago). | Xóa `-`/khoảng trắng và viết hoa ISSN; ghép vòng 1 theo `issn_l` (`21.523` bài) và vòng 2 theo toàn bộ mảng `issn` chọn `sjr_score` cao nhất (`531` bài); chuẩn hóa `total_docs_year` và kiểu `boolean`. | Ghép trực tiếp không chuẩn hóa định dạng ISSN khiến tỷ lệ khớp gần `0%`; ghép vòng 2 chọn `sjr_score` cao nhất tránh rơi nhầm tạp chí cùng mảng ISSN vào `No_Rank`. |
 
-## Kết quả chính
+## Ket qua chinh
 
 Toàn bộ số liệu dưới đây trùng khớp 100% với `ket_qua/tom_tat.json`, bốn bảng `ket_qua/bang/b1..b4.csv` và trình chiếu của nhóm:
 
@@ -178,7 +178,7 @@ Toàn bộ số liệu dưới đây trùng khớp 100% với `ket_qua/tom_tat.j
 - **Theo nhánh chủ đề & Quartile (`b2`)**: Hợp tác quốc tế vượt trội mạnh nhất ở **`Q1 × Natural Language Processing Techniques` (`+102,56%`)** và duy trì dương ổn định suốt `Q1–Q3`; tại `Q4`, lợi thế suy giảm mạnh hoặc đảo chiều (`-23,45%` ở Ethics AI, `-2,38%` ở NLP).
 - **Theo quốc gia (`b3`, `68` nước đạt sàn `>= 50` bài quy đổi `1/k`)**: Top 5 sản lượng quy đổi là `US` (`4.949,20`), `CN` (`3.675,75`), `IN` (`1.869,72`), `GB` (`1.660,74`), `DE` (`1.247,02`). Các nước có tỷ lệ `No_Rank` cao (`BR`, `IN`, `RU`, `ID`) có mức vượt trội thô rất lớn nhưng giảm mạnh sau khi khử nhiễu kênh và SJR.
 
-## Môi trường
+## Moi truong
 
 - **Hệ điều hành**: Windows 11 (x64, PowerShell)
 - **Phiên bản Python**: `3.10.11`
