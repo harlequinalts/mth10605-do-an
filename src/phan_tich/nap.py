@@ -93,8 +93,7 @@ class NapOpenAlex(BoNapDuLieu):
         Tra ve:
             Bang pandas gop du cac cot bat buoc cua nguon OpenAlex.
         Ngoai le:
-            LoiDuLieu khi tep rong/loi
-            ThieuCotError khi thieu cot bat buoc.
+            LoiDuLieu khi tep rong/loi; ThieuCotError khi thieu cot bat buoc.
         """
         return self._nap_cac_tep(self._mau_tep, "OpenAlex", self._doc_mot_tep)
 
@@ -196,8 +195,7 @@ class NapSjr(BoNapDuLieu):
         Tra ve:
             Bang pandas da loai cot Publisher.1 va bo sung cot year.
         Ngoai le:
-            LoiDuLieu khi tep rong/loi
-            ThieuCotError khi thieu cot bat buoc.
+            LoiDuLieu khi tep rong/loi; ThieuCotError khi thieu cot bat buoc.
         """
         return self._nap_cac_tep(self._mau_tep, "SCImagoJR", self._doc_mot_tep)
 
@@ -210,7 +208,6 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     Tra ve:
         Bang pandas chua du lieu tho da kiem tra cot bat buoc.
     Ngoai le:
-        LoiDuLieu khi duong dan/dinh dang khong hop le;
-        ThieuCotError khi thieu cot.
+        LoiDuLieu khi duong dan/dinh dang khong hop le; ThieuCotError khi thieu cot.
     """
     return BoNapDuLieu.nap_tu_duong_dan(duong_dan)

@@ -6,9 +6,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-_SRC = Path(__file__).resolve().parents[1] / "src"
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+_ROOT = Path(__file__).resolve().parents[1]
+_SRC = _ROOT / "src"
+for _p in (_ROOT, _SRC):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
@@ -54,8 +56,8 @@ def tao_df_sjr_mau(rows: list[dict[str, object]] | None = None) -> pd.DataFrame:
 @pytest.fixture(scope="session")
 def du_lieu_sach_mau() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Nap va lam sach 2 tep mau tho trong tests/du_lieu_mau/."""
-    from phan_tich_ai import nap_du_lieu
-    from phan_tich_ai.lam_sach import BoLamSach
+    from phan_tich import nap_du_lieu
+    from phan_tich.lam_sach import BoLamSach
 
     df_oa = nap_du_lieu(THU_MUC_MAU / "mau_oa_tho.json")
     df_sjr = nap_du_lieu(THU_MUC_MAU / "mau_sjr_tho.csv")

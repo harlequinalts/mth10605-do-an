@@ -235,8 +235,7 @@ class BoNapDuLieu(ABC):
         Tra ve:
             Khong.
         Ngoai le:
-            LoiDuLieu khi bang rong hoac cot loi toan null
-            ThieuCotError khi thieu cot.
+            LoiDuLieu khi bang rong hoac cot loi toan null; ThieuCotError khi thieu cot.
         """
         ngu_canh = f"Tep '{ten_tep}': " if ten_tep else ""
         if df is None or df.empty:

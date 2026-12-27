@@ -11,6 +11,7 @@ from .lop_co_so import BoNapDuLieu, LoiDuLieu
 
 
 class BoVeBieuDo:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
     """Lop tao va xuat cac bieu do phan tich FWCI, SJR va hop tac quoc te ra anh PNG.
 
     Tham so:
@@ -21,6 +22,8 @@ class BoVeBieuDo:
         Khong.
     """
 
+=======
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
     def __init__(self, cau_hinh: CauHinh | None = None) -> None:
         self._cau_hinh = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
 
@@ -54,6 +57,7 @@ class BoVeBieuDo:
         size_tieu_de: int = 11,
         size_nhan: int = 10,
     ) -> None:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Dinh dang tieu de, nhan truc, luoi va chu thich cho mot truc bieu do matplotlib.
 
         Tham so:
@@ -91,6 +95,19 @@ class BoVeBieuDo:
         Ngoai le:
             OSError neu khong the tao thu muc hoac ghi tep.
         """
+=======
+        ax.set_title(tieu_de, fontsize=size_tieu_de, fontweight="bold", color="black")
+        label_x = f"{nhan_x} ({don_vi_x})" if don_vi_x else nhan_x
+        label_y = f"{nhan_y} ({don_vi_y})" if don_vi_y else nhan_y
+        ax.set_xlabel(label_x, fontsize=size_nhan)
+        ax.set_ylabel(label_y, fontsize=size_nhan)
+        ax.grid(True, alpha=0.5)
+        handles, _ = ax.get_legend_handles_labels()
+        if handles:
+            ax.legend()
+
+    def luu_hinh(self, fig: Any, duong_dan: Path) -> Path:
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         duong_dan.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(duong_dan, dpi=self._cau_hinh.dpi, bbox_inches="tight", facecolor="white")
         self._plt().close(fig)
@@ -100,6 +117,7 @@ class BoVeBieuDo:
     def dinh_dang_nhan_pham_vi(
         ma_pham_vi: str, nhan_ky_map: dict[str, str] | None = None
     ) -> str:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Chuyen ma pham vi trong bang b1 thanh nhan truc hoanh de doc.
 
         Tham so:
@@ -110,6 +128,9 @@ class BoVeBieuDo:
         Ngoai le:
             Khong.
         """
+=======
+        """chuyen ma pham vi trong bang b1 thanh nhan truc hoanh de doc"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         s = str(ma_pham_vi).strip()
         p = s.split("_")
         if s.startswith("toan_giai_doan_") and len(p) >= 5:
@@ -128,6 +149,7 @@ class BoVeBieuDo:
         return s.replace("_", " ")
 
     def bieu_do_khu_nhieu_fwci_tong_the(self, b1: pd.DataFrame, duong_dan: Path) -> Path:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Ve bieu do b1 so sanh muc vuot troi FWCI truoc va sau khu nhieu, xuat ra PNG.
 
         Tham so:
@@ -139,6 +161,10 @@ class BoVeBieuDo:
         Ngoai le:
             ThieuCotError khi bang b1 thieu cot bat buoc.
         """
+=======
+        """Ve bieu do b1
+        Xuat ra png vao thu muc ra"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         BoNapDuLieu.kiem_tra_bang(
             b1, ("pham_vi", "lift_raw_pct", "lift_adjusted_pct", "ty_trong_mac_tap_chi_pct")
         )
@@ -169,6 +195,10 @@ class BoVeBieuDo:
         ax.set_xticklabels(nhan, fontsize=9.5)
         ax.set_axisbelow(True)
 
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """ghi nhan tren moi cot"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         for bars, mau in ((b_raw, "#1A5276"), (b_adj, "#935116")):
             for r in bars:
                 h = r.get_height()
@@ -178,6 +208,10 @@ class BoVeBieuDo:
                         ha="center", va="bottom", fontsize=9, fontweight="bold", color=mau,
                     )
 
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """chu thich mac tap chi"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         for idx, (hr, ha_v, sh) in enumerate(zip(raw_v, adj_v, sh_v)):
             if not np.isnan(sh) and not np.isnan(hr):
                 dinh = max(v for v in (hr, ha_v, 0.0) if not np.isnan(v))
@@ -199,6 +233,7 @@ class BoVeBieuDo:
         return self.luu_hinh(fig, duong_dan)
 
     def bieu_do_fwci_theo_quartile_topic(self, b2: pd.DataFrame, duong_dan: Path) -> Path:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Ve bieu do nhiet (heatmap) phan hoa loi the trich dan FWCI theo Quartile va chu de AI.
 
         Tham so:
@@ -216,6 +251,16 @@ class BoVeBieuDo:
         df = b2.copy()
         df["tong_so_bai"] = df["so_bai_domestic"].fillna(0) + df["so_bai_intl"].fillna(0)
 
+=======
+        BoNapDuLieu.kiem_tra_bang(
+            b2, ("quartile", "primary_topic_name", "so_bai_domestic", "so_bai_intl", "lift_pct")
+        )
+        """tinh n tong so bai"""
+        df = b2.copy()
+        df["tong_so_bai"] = df["so_bai_domestic"].fillna(0) + df["so_bai_intl"].fillna(0)
+
+        """viet hoa"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         topic_map = self._cau_hinh.nhan_chu_de
         thu_tu_q = list(self._cau_hinh.nhom_quartile)
         thu_tu_topic = list(topic_map.keys())
@@ -226,6 +271,10 @@ class BoVeBieuDo:
         piv_lift = piv_lift.reindex(index=thu_tu_q, columns=thu_tu_topic)
         piv_n = piv_n.reindex(index=thu_tu_q, columns=thu_tu_topic)
 
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """ve heatmap"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         fig, ax = self._plt().subplots(figsize=(9, 5.5))
         data = piv_lift.to_numpy(dtype=float)
         im = ax.imshow(data, cmap="YlGnBu", aspect="auto")
@@ -233,10 +282,18 @@ class BoVeBieuDo:
         cbar = fig.colorbar(im, ax=ax, pad=0.03)
         cbar.set_label("Mức vượt trội FWCI trung bình (%)", fontsize=10, labelpad=8)
 
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         vmin, vmax = (0.0, 1.0) if np.all(np.isnan(data)) else (
             float(np.nanmin(data)), float(np.nanmax(data))
         )
         nguong_mau = vmin + (vmax - vmin) * 0.55
+=======
+        """chen nhan vao giua tung o"""
+        vmin, vmax = (0.0, 1.0) if np.all(np.isnan(data)) else (
+            float(np.nanmin(data)), float(np.nanmax(data))
+        )
+        nguong_mau = vmin + (vmax - vmin) * 0.55  # Ô tối thì chữ trắng, ô sáng thì chữ đen
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
 
         for i in range(data.shape[0]):
             for j in range(data.shape[1]):
@@ -263,10 +320,15 @@ class BoVeBieuDo:
             nhan_x="Nhánh chủ đề AI", don_vi_x="OpenAlex Primary Topic",
             nhan_y="Phân hạng tạp chí SCImagoJR", don_vi_y="Quartile",
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """tat duong ke vi heatmap khong can"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         ax.grid(False)
         return self.luu_hinh(fig, duong_dan)
 
     def bieu_do_quoc_gia_hop_tac_va_fwci(self, b3: pd.DataFrame, duong_dan: Path) -> Path:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Ve bieu do b3 so sanh FWCI va diem SJR cua top quoc gia dan dau, xuat ra PNG.
 
         Tham so:
@@ -278,20 +340,33 @@ class BoVeBieuDo:
         Ngoai le:
             ThieuCotError khi bang b3 thieu cot bat buoc.
         """
+=======
+        """ve bieu do b3
+        xuat ra png vao thu muc ra"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         BoNapDuLieu.kiem_tra_bang(
             b3, ("country_code", "weighted_papers", "fwci_domestic", "fwci_intl",
                  "sjr_median", "Q1_pct")
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """lay top 15"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         top_df = (
             b3.sort_values("weighted_papers", ascending=False)
             .head(self._cau_hinh.top_n)
             .reset_index(drop=True)
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """tao nhan top 15 truc y"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         nhan_y = [
             f"{row['country_code']} ({int(round(row['weighted_papers'])):,})"
             for _, row in top_df.iterrows()
         ]
         y = np.arange(len(top_df))
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
 
         fwci_dom = top_df["fwci_domestic"].to_numpy(dtype=float)
         fwci_intl = top_df["fwci_intl"].to_numpy(dtype=float)
@@ -299,6 +374,17 @@ class BoVeBieuDo:
         q1_pct = top_df["Q1_pct"].to_numpy(dtype=float)
 
         fig, (ax1, ax2) = self._plt().subplots(1, 2, figsize=(13, 6.8), sharey=True)
+=======
+
+        """dua data vao mang"""
+        fwci_dom = top_df["fwci_domestic"].to_numpy(dtype=float)
+        fwci_intl = top_df["fwci_intl"].to_numpy(dtype=float)
+        sjr_med = top_df["sjr_median"].to_numpy(dtype=float)
+        q1_pct = top_df["Q1_pct"].to_numpy(dtype=float)
+
+        fig, (ax1, ax2) = self._plt().subplots(1, 2, figsize=(13, 6.8), sharey=True)
+        """tieu de chung"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         fig.suptitle(
             f"H3. Top {len(top_df)} quốc gia dẫn đầu: FWCI và SJR",
             fontsize=13, fontweight="bold", y=0.98,
@@ -313,6 +399,10 @@ class BoVeBieuDo:
             y + h_bar / 2, fwci_intl, height=h_bar,
             color="#1B4F72", label="FWCI hợp tác quốc tế (k ≥ 2)", zorder=3,
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """ghi nhan truc y"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         ax1.set_yticks(y)
         ax1.set_yticklabels(nhan_y, fontsize=9.5)
         self.dinh_dang_bieu_do(
@@ -321,13 +411,23 @@ class BoVeBieuDo:
             nhan_y="Quốc gia", don_vi_y="ISO-2 & sản lượng quy đổi 1/k",
         )
 
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         ax2.barh(y, sjr_med, height=0.56, color="#E67E22", label="Điểm SJR trung vị", zorder=3)
+=======
+        """bieu do uy tin"""
+        ax2.barh(y, sjr_med, height=0.56, color="#E67E22", label="Điểm SJR trung vị", zorder=3)
+        """ghi nhan ben phai"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         for idx, (sjr, q1) in enumerate(zip(sjr_med, q1_pct)):
             if not np.isnan(sjr):
                 ax2.text(
                     sjr + 0.02, y[idx], f"{sjr:.2f} (Q1: {int(round(q1))}%)",
                     ha="left", va="center", fontsize=8.8, color="black",
                 )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """dat gioi han truc x"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         co_sjr = len(sjr_med) > 0 and not np.all(np.isnan(sjr_med))
         sjr_max = float(np.nanmax(sjr_med)) if co_sjr else 1.0
         ax2.set_xlim(0, sjr_max * 1.45)
@@ -340,6 +440,7 @@ class BoVeBieuDo:
     def bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(
         self, b4: pd.DataFrame, duong_dan: Path
     ) -> Path:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Ve bieu do b4 gom co cau 7 nhom kenh cong bo va dien bien ty le hop tac quoc te.
 
         Tham so:
@@ -351,10 +452,16 @@ class BoVeBieuDo:
         Ngoai le:
             ThieuCotError khi bang b4 thieu cot bat buoc.
         """
+=======
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         BoNapDuLieu.kiem_tra_bang(
             b4, ("year", "total_works", "intl_collab_pct", "Q1_pct", "Q2_pct", "Q3_pct",
                  "Q4_pct", "No_Rank_pct", "Independence_pct", "Unknown_pct")
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """hai bieu do bo cuc doc"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         fig, (ax1, ax2) = self._plt().subplots(
             2, 1, figsize=(11, 7.2), sharex=True,
             gridspec_kw={"height_ratios": [2, 1], "hspace": 0.25},
@@ -390,10 +497,18 @@ class BoVeBieuDo:
             ax1, tieu_de="Cơ cấu 7 nhóm kênh xuất bản AI theo năm (tổng = 100%)",
             nhan_x="Năm xuất bản", don_vi_x=None, nhan_y="Tỷ trọng bài báo", don_vi_y="%",
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """dat gioi hạn truc y tranh de chu"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         ax1.set_ylim(0, 113)
         ax1.grid(False, axis="x")
         ax1.grid(True, axis="y", linestyle="--", alpha=0.5, zorder=0)
         ax1.set_axisbelow(True)
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """tao chu thich nam gon giua 2 bieu do"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         ax1.legend(
             loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=7, frameon=False, fontsize=9
         )
@@ -402,6 +517,10 @@ class BoVeBieuDo:
             x, intl_pct, color="#C0392B", linewidth=2.2,
             marker="o", markersize=6.5, label="Tỷ lệ bài hợp tác quốc tế (k ≥ 2)", zorder=3,
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+=======
+        """ghi gia tri tai cac diem moc"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         for idx, val in enumerate(intl_pct):
             if not np.isnan(val):
                 ax2.text(
@@ -412,8 +531,15 @@ class BoVeBieuDo:
             ax2, tieu_de="", nhan_x="Năm xuất bản", don_vi_x="",
             nhan_y="Tỷ lệ hợp tác quốc tế", don_vi_y="%",
         )
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         ax2.set_xticks(x)
         ax2.set_xticklabels([str(yr) for yr in years], fontsize=10)
+=======
+        """ghi nhan truc x"""
+        ax2.set_xticks(x)
+        ax2.set_xticklabels([str(yr) for yr in years], fontsize=10)
+        """dat gioi han truc y tranh de chu"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         co_intl = len(intl_pct) > 0 and not np.all(np.isnan(intl_pct))
         max_intl = float(np.nanmax(intl_pct)) if co_intl else 20.0
         ax2.set_ylim(0, max(26.0, max_intl * 1.25))
@@ -422,6 +548,7 @@ class BoVeBieuDo:
     def ve_tat_ca(
         self, cac_bang: dict[str, pd.DataFrame], thu_muc_ra: str | Path
     ) -> list[Path]:
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
         """Ve ca 4 bieu do (b1, b2, b3, b4) va xuat ra thu muc dich.
 
         Tham so:
@@ -432,6 +559,9 @@ class BoVeBieuDo:
         Ngoai le:
             KeyError neu thieu khoa trong cac_bang; ThieuCotError neu bang thieu cot bat buoc.
         """
+=======
+        """ve 4 bieu do vao thu muc ra"""
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         thu_muc = Path(thu_muc_ra)
         thu_muc.mkdir(parents=True, exist_ok=True)
         hinh = self._cau_hinh.tep_hinh
@@ -441,6 +571,27 @@ class BoVeBieuDo:
             self.bieu_do_quoc_gia_hop_tac_va_fwci(cac_bang["b3"], thu_muc / hinh["h3"]),
             self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(cac_bang["b4"], thu_muc / hinh["h4"]),
         ]
+
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
+    def ve_tu_works(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """Tinh cac bang ket qua tu bang works_sach va xuat bieu do PNG.
+
+        Tham so:
+            df: Bang works_sach (hoac cap (works_sach, work_country_sach)).
+            thu_muc_ra: Thu muc dich luu cac tep hinh PNG.
+        Tra ve:
+            Danh sach duong dan cac tep hinh PNG da duoc xuat.
+        Ngoai le:
+            LoiDuLieu khi bang dau vao rong; ThieuCotError khi thieu cot bat buoc.
+        """
+        thu_muc = Path(thu_muc_ra)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+
+        works_sach, wc_sach = df if isinstance(df, tuple) else (df, None)
+        if not isinstance(works_sach, pd.DataFrame) or works_sach.empty:
+            raise LoiDuLieu("Bang du lieu dau vao rong.")
+
+=======
 
     def ve_tu_works(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
         """Tinh cac bang ket qua tu bang works_sach va xuat bieu do PNG.
@@ -460,6 +611,7 @@ class BoVeBieuDo:
         if not isinstance(works_sach, pd.DataFrame) or works_sach.empty:
             raise LoiDuLieu("Bang du lieu dau vao rong.")
 
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
         from .phan_tich import BoPhanTich
 
         bo_pt = BoPhanTich(works_sach, wc_sach, self._cau_hinh)
@@ -497,4 +649,8 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     Ngoai le:
         LoiDuLieu khi bang rong; ThieuCotError khi thieu cot bat buoc.
     """
+<<<<<<< HEAD:src/phan_tich_ai/bieu_do.py
     return BoVeBieuDo().ve_tu_works(df, thu_muc_ra)
+=======
+    return BoVeBieuDo().ve_tu_works(df, thu_muc_ra)
+>>>>>>> d57dcd50b87aba4a7db54e1a6afa80cc23af8d14:src/phan_tich/bieu_do.py
