@@ -44,6 +44,21 @@ class BoVeBieuDo:
         return plt
 
     @staticmethod
+    def _ngat_dong(nhan: str) -> str:
+        """Ngat nhan thanh 2 dong neu do dai vuot qua 20 ky tu.
+
+        Tham so:
+            nhan: Chuoi nhan can dinh dang.
+        Tra ve:
+            Chuoi nhan da duoc ngat dong (hoac giu nguyen neu ngan).
+        Ngoai le:
+            Khong.
+        """
+        tu = nhan.split()
+        giua = len(tu) // 2
+        return " ".join(tu[:giua]) + "\n" + " ".join(tu[giua:]) if len(nhan) > 20 else nhan
+
+    @staticmethod
     def dinh_dang_bieu_do(
         ax: Any,
         tieu_de: str,
@@ -218,7 +233,10 @@ class BoVeBieuDo:
 
         topic_map = self._cau_hinh.nhan_chu_de
         thu_tu_q = list(self._cau_hinh.nhom_quartile)
-        thu_tu_topic = list(topic_map.keys())
+        topic_co = list(dict.fromkeys(df["primary_topic_name"].dropna().astype(str)))
+        thu_tu_topic = [t for t in topic_map if t in topic_co] + [
+            t for t in topic_co if t not in topic_map
+        ]
 
         piv_lift = df.pivot(index="quartile", columns="primary_topic_name", values="lift_pct")
         piv_n = df.pivot(index="quartile", columns="primary_topic_name", values="tong_so_bai")
@@ -249,7 +267,8 @@ class BoVeBieuDo:
 
         ax.set_xticks(np.arange(len(thu_tu_topic)))
         ax.set_xticklabels(
-            [topic_map[t] for t in thu_tu_topic], fontsize=9.5, rotation=5, ha="right"
+            [self._ngat_dong(topic_map.get(t, t)) for t in thu_tu_topic],
+            fontsize=9.5, rotation=0, ha="center",
         )
         ax.set_yticks(np.arange(len(thu_tu_q)))
         ax.set_yticklabels(thu_tu_q, fontsize=10, fontweight="bold")
@@ -320,6 +339,11 @@ class BoVeBieuDo:
             nhan_x="FWCI trung bình", don_vi_x="đơn vị chuẩn hóa, chuẩn = 1,0",
             nhan_y="Quốc gia", don_vi_y="ISO-2 & sản lượng quy đổi 1/k",
         )
+        ax1.invert_yaxis()
+        ax1.legend(
+            loc="upper center", bbox_to_anchor=(0.5, -0.14),
+            ncol=2, frameon=False, fontsize=9,
+        )
 
         ax2.barh(y, sjr_med, height=0.56, color="#E67E22", label="Điểm SJR trung vị", zorder=3)
         for idx, (sjr, q1) in enumerate(zip(sjr_med, q1_pct)):
@@ -340,21 +364,19 @@ class BoVeBieuDo:
     def bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(
         self, b4: pd.DataFrame, duong_dan: Path
     ) -> Path:
-        """Ve bieu do b4 gom co cau 7 nhom kenh cong bo va dien bien ty le hop tac quoc te.
+        """Ve bieu do b4 gom co cau cac nhom kenh cong bo va dien bien ty le hop tac quoc te.
 
         Tham so:
-            b4: Bang du lieu xu huong theo nam (gom cac cot year, total_works, intl_collab_pct,
-                Q1_pct, Q2_pct, Q3_pct, Q4_pct, No_Rank_pct, Independence_pct, Unknown_pct).
+            b4: Bang du lieu xu huong theo nam (gom cac cot year, total_works, intl_collab_pct
+                va cac cot ty trong *_pct tuong ung voi nhom_phan_hang trong cau hinh).
             duong_dan: Duong dan tep anh PNG dau ra.
         Tra ve:
             Duong dan Path cua tep hinh PNG da xuat.
         Ngoai le:
             ThieuCotError khi bang b4 thieu cot bat buoc.
         """
-        BoNapDuLieu.kiem_tra_bang(
-            b4, ("year", "total_works", "intl_collab_pct", "Q1_pct", "Q2_pct", "Q3_pct",
-                 "Q4_pct", "No_Rank_pct", "Independence_pct", "Unknown_pct")
-        )
+        cot_nhom_pct = tuple(f"{nhom}_pct" for nhom in self._cau_hinh.nhom_phan_hang)
+        BoNapDuLieu.kiem_tra_bang(b4, ("year", "total_works", "intl_collab_pct", *cot_nhom_pct))
         fig, (ax1, ax2) = self._plt().subplots(
             2, 1, figsize=(11, 7.2), sharex=True,
             gridspec_kw={"height_ratios": [2, 1], "hspace": 0.25},
@@ -365,8 +387,10 @@ class BoVeBieuDo:
         totals = df["total_works"].to_numpy(dtype=float)
         intl_pct = df["intl_collab_pct"].to_numpy(dtype=float)
 
+        so_nhom = len(self._cau_hinh.nhom_phan_hang)
         fig.suptitle(
-            "H4. Diễn biến cơ cấu 7 nhóm kênh công bố và tỷ lệ hợp tác quốc tế (2018–2025)",
+            f"H4. Diễn biến cơ cấu {so_nhom} nhóm kênh công bố và tỷ lệ hợp tác quốc tế "
+            f"({years[0]}–{years[-1]})",
             fontsize=13, fontweight="bold", y=0.97,
         )
 
@@ -387,15 +411,15 @@ class BoVeBieuDo:
                     ha="center", va="bottom", fontsize=9, color="#2C3E50",
                 )
         self.dinh_dang_bieu_do(
-            ax1, tieu_de="Cơ cấu 7 nhóm kênh xuất bản AI theo năm (tổng = 100%)",
-            nhan_x="Năm xuất bản", don_vi_x=None, nhan_y="Tỷ trọng bài báo", don_vi_y="%",
+            ax1, tieu_de=f"Cơ cấu {so_nhom} nhóm kênh xuất bản AI theo năm (tổng = 100%)",
+            nhan_x="", don_vi_x=None, nhan_y="Tỷ trọng bài báo", don_vi_y="%",
         )
         ax1.set_ylim(0, 113)
         ax1.grid(False, axis="x")
         ax1.grid(True, axis="y", linestyle="--", alpha=0.5, zorder=0)
         ax1.set_axisbelow(True)
         ax1.legend(
-            loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=7, frameon=False, fontsize=9
+            loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=so_nhom, frameon=False, fontsize=9
         )
 
         ax2.plot(

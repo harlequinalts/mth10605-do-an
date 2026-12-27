@@ -11,7 +11,7 @@ import pytest
 
 from phan_tich.bieu_do import BoVeBieuDo, ve_bieu_do
 from phan_tich.cau_hinh import CauHinh
-from phan_tich.lop_co_so import LoiDuLieu
+from phan_tich.lop_co_so import LoiDuLieu, ThieuCotError
 from phan_tich.phan_tich import BoPhanTich
 
 
@@ -55,3 +55,11 @@ def test_ve_bieu_do_khong_nap_matplotlib_khi_import() -> None:
         check=False,
     )
     assert kq.returncode == 0, kq.stderr
+
+
+def test_ve_bieu_do_thieu_cot_bat_buoc(tmp_path: Path, du_lieu_sach_mau: Any) -> None:
+    """Kiem tra ve_bieu_do nem ThieuCotError khi thieu cot bat buoc."""
+    works, _ = du_lieu_sach_mau
+    works_thieu = works.drop(columns=["cited_by_count"])
+    with pytest.raises(ThieuCotError, match="cited_by_count"):
+        ve_bieu_do(works_thieu, tmp_path)
