@@ -20,7 +20,7 @@ Chương trình hợp nhất bắt buộc hai nguồn dữ liệu độc lập t
 - **Làm phẳng từ `primary_location.source`:** `source_type` (`source.type`), `source_name` (`source.display_name`), `issn_l` (`source.issn_l`), `issn` (`source.issn`).
 - **Rút gọn `authorships`:** mỗi phần tử tác giả chỉ giữ danh sách mã quốc gia `{"countries": [...]}` (đã loại bỏ thông tin cá nhân `author`, `institutions`, `raw_affiliation_strings`).
 
-Mô tả đầy đủ toàn bộ cột, đơn vị và miền giá trị được lưu tại `tai_lieu/tu_dien_du_lieu.md` (bổ sung cùng `BAO_CAO.pdf` và `SLIDE.pdf` trước khi nộp).
+Mô tả đầy đủ toàn bộ cột, đơn vị và miền giá trị được lưu tại `tai_lieu/tu_dien_du_lieu.md`.
 
 ## Cach chay
 
