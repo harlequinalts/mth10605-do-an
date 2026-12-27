@@ -381,33 +381,59 @@ class BoVeBieuDo:
         ]
 
 
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    cau_hinh = CauHinh.mac_dinh()
-    thu_muc = Path(thu_muc_ra)
-    thu_muc.mkdir(parents=True, exist_ok=True)
+    def ve_tu_works(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """Tinh cac bang ket qua tu bang works_sach va xuat bieu do PNG.
 
-    works_sach, wc_sach = df if isinstance(df, tuple) else (df, None)
-    if not isinstance(works_sach, pd.DataFrame) or works_sach.empty:
-        raise LoiDuLieu("Bang du lieu dau vao rong.")
+        Tham so:
+            df: Bang works_sach (hoac cap (works_sach, work_country_sach)).
+            thu_muc_ra: Thu muc dich luu cac tep hinh PNG.
+        Tra ve:
+            Danh sach duong dan cac tep hinh PNG da duoc xuat.
+        Ngoai le:
+            LoiDuLieu khi bang dau vao rong; ThieuCotError khi thieu cot bat buoc.
+        """
+        thu_muc = Path(thu_muc_ra)
+        thu_muc.mkdir(parents=True, exist_ok=True)
 
-    from .phan_tich import BoPhanTich
+        works_sach, wc_sach = df if isinstance(df, tuple) else (df, None)
+        if not isinstance(works_sach, pd.DataFrame) or works_sach.empty:
+            raise LoiDuLieu("Bang du lieu dau vao rong.")
 
-    bo_ve = BoVeBieuDo(cau_hinh)
-    bo_pt = BoPhanTich(works_sach, wc_sach, cau_hinh)
-    if isinstance(wc_sach, pd.DataFrame) and not wc_sach.empty:
-        cac_bang, _ = bo_pt.chay_tat_ca()
-        return bo_ve.ve_tat_ca(cac_bang, thu_muc)
+        from .phan_tich import BoPhanTich
 
-    hinh = cau_hinh.tep_hinh
-    cac_tep = [
-        bo_ve.bieu_do_khu_nhieu_fwci_tong_the(bo_pt.phan_ra_khu_nhieu(), thu_muc / hinh["h1"])
-    ]
-    b2 = bo_pt.bang_quartile_topic()
-    if not b2.empty:
-        cac_tep.append(bo_ve.bieu_do_fwci_theo_quartile_topic(b2, thu_muc / hinh["h2"]))
-    cac_tep.append(
-        bo_ve.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(
-            bo_pt.bang_xu_huong_nam(), thu_muc / hinh["h4"]
+        bo_pt = BoPhanTich(works_sach, wc_sach, self._cau_hinh)
+        if isinstance(wc_sach, pd.DataFrame) and not wc_sach.empty:
+            cac_bang, _ = bo_pt.chay_tat_ca()
+            return self.ve_tat_ca(cac_bang, thu_muc)
+
+        hinh = self._cau_hinh.tep_hinh
+        cac_tep = [
+            self.bieu_do_khu_nhieu_fwci_tong_the(
+                bo_pt.phan_ra_khu_nhieu(), thu_muc / hinh["h1"]
+            )
+        ]
+        b2 = bo_pt.bang_quartile_topic()
+        if not b2.empty:
+            cac_tep.append(
+                self.bieu_do_fwci_theo_quartile_topic(b2, thu_muc / hinh["h2"])
+            )
+        cac_tep.append(
+            self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(
+                bo_pt.bang_xu_huong_nam(), thu_muc / hinh["h4"]
+            )
         )
-    )
-    return cac_tep
+        return cac_tep
+
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Ham vo mong ve cac bieu do PNG tu bang works_sach vao thu_muc_ra.
+
+    Tham so:
+        df: Bang du lieu sach da hop nhat hai nguon (works_sach).
+        thu_muc_ra: Duong dan thu muc luu cac tep bieu do PNG.
+    Tra ve:
+        Danh sach duong dan cac tep bieu do PNG da xuat ra.
+    Ngoai le:
+        LoiDuLieu khi bang rong; ThieuCotError khi thieu cot bat buoc.
+    """
+    return BoVeBieuDo().ve_tu_works(df, thu_muc_ra)
