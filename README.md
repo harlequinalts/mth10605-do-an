@@ -210,6 +210,6 @@ Toàn bộ số liệu dưới đây trùng khớp 100% với `ket_qua/tom_tat.j
 
 - **Hệ điều hành**: Windows 11 (x64, PowerShell)
 - **Phiên bản Python**: `3.10.11`
-- **Thư viện chính**: `pandas==2.3.3`, `numpy==2.2.6`, `pyarrow==25.0.1`, `PyYAML==6.0.4`, `matplotlib==3.10.9`, `pytest==9.2.0`
-- **Seed tái lập (`seed`)**: `20262`
-- **Kiểm thử tự động (`pytest -q`)**: `38/38` ca đạt
+- **Thư viện**: theo `requirements.txt`
+- **Seed**: `20262`
+- **Pytest**: `38/38` ca đạt
