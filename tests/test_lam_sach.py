@@ -1,21 +1,3 @@
-"""Bo kiem thu tu dong (pytest) cho mo-dun `src/phan_tich/lam_sach.py`.
-
-Cac nhom ca kiem thu duoc bao phu day du theo muc 5.5 va Phu luc A cua de bai:
-    1. Ca thuong cho `lam_sach` (OpenAlex va SCImagoJR), tinh bat bien dau vao
-       (khong sua `df` goc), tinh luy dang (goi 2 lan ket qua giong nhau) va khong ghi tep.
-    2. Du 3 ca bien bat buoc voi `pytest.raises`:
-       - Bang rong (`LoiDuLieu`).
-       - Bang thieu cot bat buoc (`ThieuCotError`).
-       - Cot loi toan gia tri thieu (`LoiDuLieu`).
-    3. Kiem thu bat bien (`thong_ke_lam_sach`): doi chieu dung tung con so voi dap an
-       tinh tay tren tep mau `mau_oa_tho.json`, `mau_sjr_tho.csv` va bo du lieu tu tao.
-    4. Kiem thu ghep 2 nguon 2 vong (`BoLamSach.ghep_va_phan_nhom`), chong nhan ban dong
-       (`LoiKhopKhoaError`), phan 7 nhom kenh tong 100%, tach `work_country_sach`
-       voi trong so `1/k`, doi nguong dong qua `CauHinh` va tich hop truc tiep voi `BoPhanTich`.
-
-Moi ca kiem thu chay hoan toan offline, khong can mang va khong dung tep trong `data/`.
-"""
-
 from __future__ import annotations
 
 import copy
@@ -41,29 +23,25 @@ from tests.conftest import THU_MUC_MAU, tao_ban_ghi_oa, tao_df_sjr_mau
 def test_lam_sach_openalex_hop_le_va_bat_bien_dau_vao() -> None:
     """Kiem tra lam_sach(df_oa) sach du lieu, khong sua df goc va goi 2 lan bang nhau."""
     df_oa = nap_du_lieu(THU_MUC_MAU / "mau_oa_tho.json")
-    # Luu ban sao sau (deepcopy) de kiem chung df_oa khong bi sua ke ca list/dict ben trong
     ban_sao_goc = copy.deepcopy(df_oa.to_dict(orient="records"))
 
     kq_lan_1 = lam_sach(df_oa)
     kq_lan_2 = lam_sach(df_oa)
 
-    # 1. df_oa goc phai giu nguyen 100% tung gia tri va danh sach long nhau
     assert df_oa.to_dict(orient="records") == ban_sao_goc
-    # 2. Goi lam_sach hai lan tren cung 1 df cho hai bang giong nhau tung o
     assert kq_lan_1.equals(kq_lan_2)
-    # 3. Kiem tra kieu du lieu va gia tri chuan hoa chinh
     assert len(kq_lan_1) == 16
     assert pd.api.types.is_datetime64_any_dtype(kq_lan_1["publication_date"])
     assert kq_lan_1.loc[kq_lan_1["work_id"] == "W1001", "issn_l_key"].iloc[0] == "08912017"
-    # W1001 co 2 tac gia cung "US" -> khu trung con k = 1, la bai noi dia (False)
+    # W1001 co 2 tac gia cung "US" -> khu trung con k = 1 (noi dia)
     w1001 = kq_lan_1.loc[kq_lan_1["work_id"] == "W1001"].iloc[0]
     assert int(w1001["country_count_k"]) == 1
     assert bool(w1001["is_intl_collab"]) is False
-    # W1002 co "US" va "GB" -> k = 2, la bai hop tac quoc te (True)
+    # W1002 co "US" va "GB" -> k = 2 (hop tac quoc te)
     w1002 = kq_lan_1.loc[kq_lan_1["work_id"] == "W1002"].iloc[0]
     assert int(w1002["country_count_k"]) == 2
     assert bool(w1002["is_intl_collab"]) is True
-    # W2006 thieu quoc gia (authorships=[]) -> k = 0 va is_intl_collab = pd.NA
+    # W2006 thieu quoc gia -> k = 0 va is_intl_collab = pd.NA
     w2006 = kq_lan_1.loc[kq_lan_1["work_id"] == "W2006"].iloc[0]
     assert int(w2006["country_count_k"]) == 0
     assert pd.isna(w2006["is_intl_collab"])
@@ -89,13 +67,10 @@ def test_lam_sach_sjr_hop_le_bung_da_issn_va_khu_trung_khoa() -> None:
     assert dong_q1_2020["sjr_score"] == pytest.approx(3.5)
     assert dong_q1_2020["citations_per_doc_2y"] == pytest.approx(8.5)
     assert int(dong_q1_2020["sjr_source_id"]) == 101
-    # Ma ISSN phu "15309312" tu dong 1 phai duoc bung thanh mot dong rieng trong bang tra cuu
     assert "15309312" in set(kq_lan_1["issn_key"])
-    # Dong Journal Dash (55556666, 2024) co SJR rong va quartile "-" -> NaN va None
     dong_dash = kq_lan_1.loc[kq_lan_1["issn_key"] == "55556666"].iloc[0]
     assert pd.isna(dong_dash["sjr_score"])
     assert pd.isna(dong_dash["quartile"])
-    # Cot Open Access / Diamond da chuyen sang kieu pandas boolean
     assert str(kq_lan_1["is_open_access"].dtype) == "boolean"
     assert str(kq_lan_1["is_oa_diamond"].dtype) == "boolean"
 
@@ -109,7 +84,6 @@ def test_lam_sach_khong_ghi_tep_ra_dia(
 
     _ = lam_sach(df_oa)
 
-    # Thu muc tam tmp_path van phai trong rong sau khi goi lam_sach
     assert list(tmp_path.iterdir()) == []
 
 
@@ -145,14 +119,12 @@ def test_lam_sach_thieu_cot_bat_buoc() -> None:
 
 def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
     """Ca bien 3: cot bat buoc toan null (hoac Issn toan '-') phai nem ra LoiDuLieu."""
-    # OpenAlex: cot loi `cited_by_count` toan None
     df_oa_null = pd.DataFrame(
         [tao_ban_ghi_oa(cited_by_count=None), tao_ban_ghi_oa(id="W2", cited_by_count=None)]
     )
     with pytest.raises(LoiDuLieu, match="cited_by_count"):
         lam_sach(df_oa_null)
 
-    # SCImagoJR: cot loi `Issn` toan None
     df_sjr_null = tao_df_sjr_mau(
         [
             {
@@ -169,7 +141,6 @@ def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
     with pytest.raises(LoiDuLieu, match="Issn"):
         lam_sach(df_sjr_null)
 
-    # SCImagoJR: cot `Issn` toan ky hieu thieu "-" -> khong con ma ISSN hop le nao
     df_sjr_dash = tao_df_sjr_mau(
         [
             {
@@ -372,7 +343,6 @@ def test_lam_sach_chan_trung_khoa_sjr_khi_ghep_truc_tiep() -> None:
     df_oa = pd.DataFrame([tao_ban_ghi_oa(id="W1", publication_year=2020)])
     df_oa_sach, _, _ = bo.lam_sach_openalex(df_oa)
 
-    # Co tinh tao bang SJR bi trung khoa ("08912017", 2020)
     df_sjr_trung = pd.DataFrame(
         [
             {
@@ -434,7 +404,6 @@ def test_lam_sach_tich_hop_truc_tiep_voi_bo_phan_tich(
     bo_pt = BoPhanTich(works_sach, wc_sach, ch)
     cac_bang, ket_qua = bo_pt.chay_tat_ca()
 
-    # BoPhanTich tinh duoc FWCI, bang b1, b2, b4 va tra_loi_cau_hoi khong loi
     assert not cac_bang["b1"].empty
     assert not cac_bang["b2"].empty
     assert not cac_bang["b4"].empty

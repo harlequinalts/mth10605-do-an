@@ -1,82 +1,22 @@
-"""Mo-dun lam sach du lieu, ghep hai nguon OpenAlex-SCImagoJR va phan 7 nhom.
-
-Tong quan chuc nang cua tep nay:
-    1. Lam sach bang OpenAlex (bai bao AI):
-       - Kiem tra bang khong rong, du cot bat buoc va cot loi khong toan null.
-       - Khu trung bai bao theo ma rut gon `work_id`.
-       - Chuyen kieu ngay (`publication_date` -> datetime64), nam (`year` -> int64),
-         va so trich dan (`cited_by_count` -> int64 khong am).
-       - Chuan hoa ma dinh danh (`work_id`, `primary_topic_id`), loai kenh
-         (`source_type`), ma ISSN (`issn_l`, danh sach `issn`) va ma quoc gia.
-       - Khu trung tac gia cung quoc gia trong tung bai de tinh dung so quoc gia
-         duy nhat `country_count_k`, co hop tac quoc te `is_intl_collab`, va tach
-         bang `work_country_sach` voi trong so phan bo cong bang `weight = 1 / k`.
-    2. Lam sach bang SCImagoJR (xep hang tap chi):
-       - Chuyen cac cot so thap phan dinh dang chau Au (dau phay `,` -> dau cham `.`).
-       - Chuan hoa co Open Access / Open Access Diamond sang kieu boolean co ho tro NA.
-       - Chuan hoa `SJR Best Quartile` (chi giu Q1-Q4, doi ky hieu thieu `-` thanh None).
-       - Bung (explode) cac dong chua nhieu ma ISSN phan cach boi dau phay `,` thanh
-         bang tra cuu phang theo khoa `(issn_key, year)`.
-       - Khu trung khoa `(issn_key, year)` theo thu tu xac dinh: giu ban ghi co diem
-         `sjr_score` cao nhat (neu bang nhau thi uu tien `Sourceid` nho hon).
-    3. Hop nhat 2 nguon bang phep ghep ngang (`merge`, them cot) 2 vong:
-       - Kiem tra bat bien duy nhat cua khoa bang phai `(issn_key, year)` truoc khi ghep
-         de bao dam khong bao gio bi nhan ban dong sai lech so lieu.
-       - Vong 1: Ghep trai theo `(issn_l_key, year)` voi `validate="many_to_one"`.
-       - Vong 2 (du phong): Voi cac bai chua khop o Vong 1, duyet danh sach `issn` de
-         cuu them cac bai khop duoc voi SJR theo tung nam.
-       - Phan loai moi bai bao vao dung 1 trong 7 nhom kenh doc lap (tong 100%):
-         `Q1`, `Q2`, `Q3`, `Q4`, `No_Rank`, `Independence`, `Unknown`.
-
-Quy uoc tinh 4 khoa thong ke trong `thong_ke_lam_sach` (de kiem thu tinh tay):
-    - `gia_tri_thieu`:
-        * OpenAlex: so bai thieu quoc gia (k = 0) + so o thieu `issn_l` + so o thieu
-          `source_type` + so o thieu o cac cot loi khong duoc phep null.
-        * SCImagoJR: so o `SJR Best Quartile` la ky hieu thieu/null + so o `SJR` thieu
-          + so o `Issn` thieu/ky hieu thieu + so o `Citations / Doc. (2years)` thieu.
-    - `ban_ghi_trung`:
-        * OpenAlex: so bai bao trung `work_id` bi loai + so luot tac gia cung quoc gia
-          bi trung lap trong cung mot bai bao.
-        * SCImagoJR: so dong trung khoa `(issn_key, year)` bi loai sau khi bung da ISSN.
-    - `kieu_sai`:
-        * OpenAlex: so o `publication_date` dang chuoi can ep sang datetime + so o
-          `publication_year`, `cited_by_count` dang chuoi hoac gia tri am can chuyen kieu.
-        * SCImagoJR: so o chua dau phay thap phan chau Au `,` hoac chuoi so tren cac cot
-          thap phan (`SJR`, `Citations / Doc. (2years)`, `Ref. / Doc.`, `%Female`)
-          + so o `year` dang chuoi can ep sang so nguyen.
-    - `danh_muc_chuan_hoa`:
-        * OpenAlex: so o `issn_l` hop le can bo dau `-`/khoang trang/doi in hoa
-          + so o `source_type` hop le can doi chu thuong/cat khoang trang
-          + so ma quoc gia can cat khoang trang/doi in hoa.
-        * SCImagoJR: so o `Issn` hop le can tach da ma/bo dau `-`/doi in hoa
-          + so o `Open Access` va `Open Access Diamond` dang chuoi chuan hoa sang bool
-          + so o `SJR Best Quartile` hop le can cat khoang trang/doi in hoa.
-"""
-
-# Cho phep dung cu phap chu thich kieu hien dai (vd: `str | Path`) tren moi ban Python 3.10+
 from __future__ import annotations
+
 import json
 from pathlib import Path
-# Any bieu thi kieu du lieu linh hoat cho cac tham so nhan nhieu dang dau vao,
-# tranh thong bao loi kiem tra ma nguon (kiem tra kieu tinh)
 from typing import Any
+
 import numpy as np
 import pandas as pd
 
-# Nhap CauHinh de doc toan bo tham so, ten cot, nguong tu cau_hinh.yaml 
 from .cau_hinh import CauHinh
-# Nhap lop co so (dung ham kiem_tra_bang) va cac lop ngoai le rieng cua du an
 from .lop_co_so import BoNapDuLieu, LoiDuLieu, LoiKhopKhoaError
 
-# Danh sach ten cot so thap phan dinh dang chau Au (dung dau phay ',', can doi sang '.')
-# co the xuat hien trong tep CSV SCImagoJR:
-# 2 cot dau bat buoc phuc vu phan tich, 2 cot sau la cot mo rong (neu co se dem kieu_sai)
+# 2 cot so thap phan mo rong cua SCImagoJR (neu co se dem vao kieu_sai)
 _COT_THAP_PHAN_SJR_MO_RONG: tuple[str, ...] = (
     "Ref. / Doc.",
     "%Female",
 )
 
-# 4 khoa bat buoc trong tu dien tra ve cua ham thong_ke_lam_sach (muc 5.2 de bai)
+# 4 khoa bat buoc trong tu dien tra ve cua thong_ke_lam_sach
 _KHOA_THONG_KE: tuple[str, ...] = (
     "gia_tri_thieu",
     "ban_ghi_trung",
@@ -84,10 +24,8 @@ _KHOA_THONG_KE: tuple[str, ...] = (
     "danh_muc_chuan_hoa",
 )
 
-# Bo ky hieu thieu mac dinh (dong bo voi cau_hinh.yaml khi goi staticmethod doc lap)
 _KY_HIEU_THIEU_MAC_DINH: frozenset[str] = frozenset({"-", "NAN", "NONE"})
 
-# Danh sach thu tu cot chuan cua bang works_sach sau khi ghep va phan 7 nhom
 _THU_TU_COT_WORKS_SACH: tuple[str, ...] = (
     "work_id",
     "year",
@@ -279,9 +217,7 @@ class BoLamSach:
         """
         if _la_thieu_don(gia_tri):
             return None
-        # Chuyen ve chuoi, xoa moi khoang trang dau/cuoi, xoa dau '-', doi thanh in hoa
         chuoi_sach = str(gia_tri).strip().replace("-", "").replace(" ", "").upper()
-        # Kiem tra neu sau khi don sach la chuoi rong hoac nam trong tap ky hieu thieu -> None
         if not chuoi_sach or chuoi_sach in ky_hieu_thieu:
             return None
         return chuoi_sach
@@ -307,12 +243,9 @@ class BoLamSach:
         """
         if _la_thieu_don(gia_tri):
             return None
-        # Loai khoang trang thua va dau '/' du o cuoi URL
         chuoi = str(gia_tri).strip().rstrip("/")
-        # Kiem tra neu sau khi don sach la chuoi rong hoac ky hieu thieu
         if not chuoi or chuoi.upper() in ky_hieu_thieu:
             return None
-        # Tach theo dau '/' tu phai sang trai 1 lan va lay phan cuoi
         ma_ngan = chuoi.rsplit("/", 1)[-1].strip()
         if not ma_ngan or ma_ngan.upper() in ky_hieu_thieu:
             return None
@@ -338,25 +271,17 @@ class BoLamSach:
         Ngoai le:
             Khong.
         """
-        # Neu cot da la kieu so (int/float), chi can ep float64 va khong co o sai kieu
         if pd.api.types.is_numeric_dtype(chuoi_cot):
             return chuoi_cot.astype("float64"), 0
 
-        # Lay mat na boolean danh dau cac o khong bi null goc
         khong_null = chuoi_cot.notna()
-        # Chuyen tam sang chuoi, cat khoang trang 2 dau
         dang_chuoi = chuoi_cot.where(khong_null, "").astype(str).str.strip()
-        # Danh dau cac o mang ky hieu thieu (vd: "-", "NAN", "NONE") hoac chuoi rong
         la_thieu = (~khong_null) | (dang_chuoi == "") | (dang_chuoi.str.upper().isin(ky_hieu_thieu))
-        # Chi dem cac o thuc su la chuoi (str)
-        # map de chon tren toan bo chuoi_cot nhung gia tri chuoi thuc
+        # Chi dem cac o dang chuoi hop le can ep sang float64
         dang_chuoi_thuc = chuoi_cot.map(lambda x: isinstance(x, str))
-        # Dem so o dang chuoi hop le 
         so_o_sai_kieu = int(((~la_thieu) & dang_chuoi_thuc).sum())
 
-        # Thay dau phay chau Au ',' bang dau cham '.' chuan Python/NumPy
         chuoi_dau_cham = dang_chuoi.where(~la_thieu, np.nan).str.replace(",", ".", regex=False)
-        # Ep kieu sang so thuc; gia tri khong hop le (neu co) tu dong thanh NaN
         cot_so = pd.to_numeric(chuoi_dau_cham, errors="coerce").astype("float64")
         return cot_so, so_o_sai_kieu
 
@@ -382,22 +307,15 @@ class BoLamSach:
         Ngoai le:
             Khong.
         """
-        # Neu cot da la kieu boolean san (True/False/NA) -> khong can chuan hoa them
         if pd.api.types.is_bool_dtype(chuoi_cot):
             return chuoi_cot.astype("boolean"), 0
 
-        # Lay mat na boolean danh dau cac o khong bi null goc
         khong_null = chuoi_cot.notna()
-        # Chuyen tam sang chuoi, cat khoang trang 2 dau
         dang_chuoi = chuoi_cot.where(khong_null, "").astype(str).str.strip()
-        # Danh dau cac o mang ky hieu thieu (vd: "-", "NAN", "NONE") hoac chuoi rong
         la_thieu = (~khong_null) | (dang_chuoi == "") | (dang_chuoi.str.upper().isin(ky_hieu_thieu))
-        
-        # So o dang chuoi hop le (vd: "Yes", "No") da duoc chuan hoa sang True/False
         so_chuan_hoa = int((~la_thieu).sum())
 
         chu_thuong = dang_chuoi.str.lower()
-        # Khoi tao Series kieu "boolean" toan pd.NA, sau do gan True/False cho cac o hop le
         ket_qua = pd.Series(pd.NA, index=chuoi_cot.index, dtype="boolean")
         ket_qua.loc[~la_thieu] = chu_thuong.loc[~la_thieu].isin(gia_tri_dung)
         return ket_qua, so_chuan_hoa
@@ -433,19 +351,15 @@ class BoLamSach:
             except json.JSONDecodeError:
                 return [], 0, 0
 
-        # Neu khong phai danh sach/mang hoac rong -> bai bao thieu thong tin quoc gia
         if not isinstance(du_lieu, (list, tuple, np.ndarray)) or len(du_lieu) == 0:
             return [], 0, 0
 
-        # Gom tat ca luot xuat hien ma quoc gia tho cua cac tac gia trong bai
         danh_sach_tho: list[str] = []
         so_ma_chuan_hoa = 0
         for tac_gia in du_lieu:
-            # Kiem tra tac_gia dung dinh dang dict cua JSON 
             if not isinstance(tac_gia, dict):
                 continue
             cac_quoc_gia = tac_gia.get("countries")
-            # Kiem tra quoc gia dung dinh dang cua JSON neu gap (str) ngau nhien thi doi thanh list
             if isinstance(cac_quoc_gia, str):
                 cac_quoc_gia = [cac_quoc_gia]
             elif not isinstance(cac_quoc_gia, (list, tuple, np.ndarray)):
@@ -453,13 +367,10 @@ class BoLamSach:
             for ma in cac_quoc_gia:
                 if _la_thieu_don(ma):
                     continue
-                # Lay va lam sach ma quoc gia
                 chuoi_goc = str(ma)
                 ma_sach = chuoi_goc.strip().upper()
-                # Kiem tra ma co phai rong hay la nam trong ky hieu thieu
                 if not ma_sach or ma_sach in ky_hieu_thieu:
                     continue
-                # Neu chuoi goc co khoang trang thua hoac chu thuong -> ghi nhan chuan hoa
                 if ma_sach != chuoi_goc:
                     so_ma_chuan_hoa += 1
                 danh_sach_tho.append(ma_sach)
@@ -467,7 +378,6 @@ class BoLamSach:
         if not danh_sach_tho:
             return [], 0, 0
 
-        # Dung set() de khu trung va sorted() de sap xep theo bang chu cai
         quoc_gia_duy_nhat = sorted(set(danh_sach_tho))
         so_luot_trung = len(danh_sach_tho) - len(quoc_gia_duy_nhat)
         return quoc_gia_duy_nhat, so_luot_trung, so_ma_chuan_hoa
@@ -479,7 +389,6 @@ class BoLamSach:
     def _la_bang_sjr(self, df: pd.DataFrame) -> bool:
         """Phan biet bang dau vao thuoc  SCImagoJR hay OpenAlex."""
         cot_hien_co = set(df.columns)
-        # Dem so cot khop voi SJR va OpenAlex
         khop_sjr = len(cot_hien_co & set(self._cau_hinh.cot_sjr_lam_sach))
         khop_oa = len(cot_hien_co & set(self._cau_hinh.cot_openalex_bat_buoc))
         return khop_sjr > khop_oa
@@ -514,14 +423,11 @@ class BoLamSach:
 
         ket_qua: list[str] = []
         da_thay: set[str] = set()
-        # Them khoa (chinh) vao da_thay
         if issn_l_key is not None:
             da_thay.add(issn_l_key)
 
-        # Lam viec voi tung khoa phu
         for phan_tu in du_lieu:
             khoa = self.chuan_hoa_issn(phan_tu, self._cau_hinh.ky_hieu_thieu)
-            # Kiem tra xem khoa nay phai khoa chinh khong, khong phai -> Them vao ket_qua
             if khoa is not None and khoa not in da_thay:
                 da_thay.add(khoa)
                 ket_qua.append(khoa)
@@ -534,16 +440,13 @@ class BoLamSach:
         - Tao danh sach cac dieu kien va nhan tuong ung
         - Su dung np.select de gan nhan cho toan bo cot
         """
-        # Chuan bi danh sach dieu kien va danh sach nhan tuong ung cho np.select
         cac_dieu_kien: list[pd.Series] = []
         cac_nhan: list[str] = []
         for ten_ky, (nam_dau, nam_cuoi) in self._cau_hinh.giai_doan.items():
             cac_dieu_kien.append((cot_nam >= nam_dau) & (cot_nam <= nam_cuoi))
             cac_nhan.append(ten_ky)
 
-        # Dung np.select de gan nhan cho toan bo cot trong 1 buoc
         mang_kq = np.select(cac_dieu_kien, cac_nhan, default="__NGOAI_KY__")
-        # Chuyen gia tri ngoai khoang cau hinh thanh None
         ket_qua = pd.Series(mang_kq, index=cot_nam.index, dtype="object")
         ket_qua = ket_qua.where(ket_qua != "__NGOAI_KY__", None)
         return ket_qua
@@ -589,7 +492,6 @@ class BoLamSach:
             ten_tep=ten_tep,
         )
 
-        # Tao ban sao doc lap de khong lam thay doi df_oa goc truyen vao
         df = df_oa.copy()
         tk = _tao_thong_ke_rong()
 
@@ -597,15 +499,13 @@ class BoLamSach:
         for cot_loi in ch.cot_openalex_khong_toan_null:
             tk["gia_tri_thieu"] += int(df[cot_loi].isna().sum())
 
-        # Buoc 3: Rut gon va chuan hoa ma bai bao `work_id`, khu trung theo `work_id`
+        # Buoc 3: Rut gon va khu trung ma bai bao `work_id`
         df["work_id"] = df["id"].map(
             lambda v: self.rut_gon_id_openalex(v, ch.ky_hieu_thieu)
         )
-        # Truong hop cot 'id' bi loi (khong co gia tri hop le nao)
         if df["work_id"].isna().all():
             raise LoiDuLieu(f"Cot 'id' khong co gia tri hop le nao ({ten_tep}).")
 
-        # Loai cac dong thieu work_id 
         df = df.dropna(subset=["work_id"]).copy()
         so_truoc_khu_trung = len(df)
         # Giu ban ghi xuat hien dau tien de bao dam tinh xac dinh (deterministic)
@@ -613,49 +513,39 @@ class BoLamSach:
         tk["ban_ghi_trung"] += so_truoc_khu_trung - len(df)
 
         # Buoc 4: Chuyen kieu cot `publication_date` chuoi (str) -> datetime64[ns]
-        # Kiem tra xem cot 'publication_date' da thuoc kieu datetime nao chua
         if not pd.api.types.is_datetime64_any_dtype(df["publication_date"]):
             tk["kieu_sai"] += int(df["publication_date"].notna().sum())
-        # Ep kieu ngang thang sang datetime64[ns] va bien gia tri loi thanh NaT
         df["publication_date"] = pd.to_datetime(df["publication_date"], errors="coerce")
 
         # Buoc 5: Chuyen kieu cot `publication_year` sang so nguyen `year`
-        # Kiem tra xem cot 'puplication_year' co thuoc kieu so hay khong
         if not pd.api.types.is_numeric_dtype(df["publication_year"]):
             tk["kieu_sai"] += int(df["publication_year"].notna().sum())
-        # Ep kieu nam sang so nguyen va bien gia tri loi thanh NaN
         nam_so = pd.to_numeric(df["publication_year"], errors="coerce")
-        # Truong hop khong co nam nao hop le
         if nam_so.isna().all():
             raise LoiDuLieu(
                 f"Cot 'publication_year' toan gia tri khong hop le ({ten_tep})."
             )
-        # Loai bo cac dong co nam khong hop le 
         hop_le_nam = nam_so.notna()
         df = df.loc[hop_le_nam].copy().reset_index(drop=True)
         df["year"] = nam_so.loc[hop_le_nam].astype("int64").to_numpy()
 
         # Buoc 6: Chuyen kieu cot `cited_by_count` sang so nguyen khong am
-        # Kiem tra cot 'cited_by_count' co phai so hay khong
         if not pd.api.types.is_numeric_dtype(df["cited_by_count"]):
             tk["kieu_sai"] += int(df["cited_by_count"].notna().sum())
-        # Ep kieu sang so nguyen va bien gia tri loi thanh NaN
         trich_dan_so = pd.to_numeric(df["cited_by_count"], errors="coerce")
         if trich_dan_so.isna().all():
             raise LoiDuLieu(
                 f"Cot 'cited_by_count' toan gia tri khong hop le ({ten_tep})."
             )
-        # Neu co gia tri am do loi du lieu -> dem vao kieu_sai va chan duoi ve 0
+        # Gia tri am do loi du lieu duoc dem vao kieu_sai va chan duoi ve 0
         so_am = int((trich_dan_so < 0).sum())
         tk["kieu_sai"] += so_am
-        # Moi gia tri bi thieu dien 0, moi gia tri nho hon 0 dien 0
         df["cited_by_count"] = trich_dan_so.fillna(0).clip(lower=0).astype("int64")
 
         # Buoc 7: Chuan hoa `primary_topic_id`, `primary_topic_name`, `source_name`
         df["primary_topic_id"] = df["primary_topic_id"].map(
             lambda v: self.rut_gon_id_openalex(v, ch.ky_hieu_thieu)
         )
-        # (a or b) -> a neu a True, b neu a False
         df["primary_topic_name"] = df["primary_topic_name"].map(
             lambda v: None if _la_thieu_don(v) else (str(v).strip() or None)
         )
@@ -666,15 +556,12 @@ class BoLamSach:
         # Buoc 8: Chuan hoa `source_type`: cat khoang trang, doi chu thuong, xu ly thieu
         st_sach: list[str | None] = []
         for gia_tri in df["source_type"]:
-            # Kiem tra xem gia tri co thieu hay khong
             if _la_thieu_don(gia_tri):
                 tk["gia_tri_thieu"] += 1
                 st_sach.append(None)
                 continue
-            # Cat khoang trang, doi chu thuong
             chuoi_goc = str(gia_tri)
             chuoi_chuan = chuoi_goc.strip().lower()
-            # Kiem tra gia tri thieu 1 lan nua tranh cac truong hop dac biet
             if not chuoi_chuan or chuoi_chuan.upper() in ch.ky_hieu_thieu:
                 tk["gia_tri_thieu"] += 1
                 st_sach.append(None)
@@ -691,23 +578,18 @@ class BoLamSach:
             if khoa_sach is None:
                 tk["gia_tri_thieu"] += 1
             elif str(gia_tri) != khoa_sach:
-                # Ghi nhan da chuan hoa issn thanh cong: da bo dau '-', khoang trang, in hoa ma ISSN
                 tk["danh_muc_chuan_hoa"] += 1
             issn_l_keys.append(khoa_sach)
         df["issn_l_key"] = pd.Series(issn_l_keys, index=df.index, dtype="object")
 
-        # Them ca nhung khoa du phong cho ghep bang
         df["_issn_du_phong"] = [
             self._trich_danh_sach_issn_du_phong(ds_issn, il_key)
             for ds_issn, il_key in zip(df["issn"], df["issn_l_key"])
         ]
 
-        # Buoc 10: Trich va khu trung quoc gia tung bai 
-        # Danh sach cac quoc gia (duy nhat)
+        # Buoc 10: Trich, khu trung quoc gia tung bai va tach bang work_country_sach (weight = 1/k)
         ds_k: list[int] = []
-        # Danh sach co T/F hop tac quoc te
         ds_intl: list[Any] = []
-        # Dong bang work_country_sach
         dong_work_country: list[dict[str, Any]] = []
         nguong_qt = ch.nguong_hop_tac_quoc_te
 
@@ -721,14 +603,11 @@ class BoLamSach:
             k = len(cac_nuoc)
             ds_k.append(k)
             if k == 0:
-                # Bai thieu quoc gia: giu trong works_sach gan NA
+                # Bai thieu quoc gia: giu trong works_sach voi is_intl_collab = pd.NA
                 tk["gia_tri_thieu"] += 1
                 ds_intl.append(pd.NA)
             else:
-                # k >= nguong -> Hop tac quoc te (True); 
-                # k == 1 -> Noi dia (False)
                 ds_intl.append(k >= nguong_qt)
-                # Trong so la phan cong lao moi nuoc dong gop vao 1 bai bao
                 trong_so = 1.0 / float(k)
                 for ma_nuoc in cac_nuoc:
                     dong_work_country.append(
@@ -743,12 +622,10 @@ class BoLamSach:
         df["is_intl_collab"] = pd.Series(ds_intl, index=df.index, dtype="boolean")
         df["giai_doan"] = self._gan_giai_doan(df["year"])
 
-        # Tao bang work_country_sach voi dung 3 cot chuan 
         if dong_work_country:
             df_wc = pd.DataFrame(dong_work_country)
             df_wc["weight"] = df_wc["weight"].astype("float64")
         else:
-            # Tat ca cac bai bao deu thieu quoc gia -> tao DataFrame rong du 3 cot tranh loi
             df_wc = pd.DataFrame(
                 {
                     "work_id": pd.Series(dtype="object"),
@@ -757,7 +634,6 @@ class BoLamSach:
                 }
             )
 
-        # Chi giu cac cot sach cua OpenAlex (bo cac cot `id`, `issn`, `authorships`)
         cac_cot_oa_sach = [
             "work_id",
             "year",
@@ -815,7 +691,6 @@ class BoLamSach:
             ten_tep=ten_tep,
         )
 
-        # Tao ban sao tranh lam hong du lieu goc
         df = df_sjr.copy()
         tk = _tao_thong_ke_rong()
 
@@ -825,9 +700,7 @@ class BoLamSach:
         nam_so = pd.to_numeric(df["year"], errors="coerce")
         if nam_so.isna().all():
             raise LoiDuLieu(f"Cot 'year' cua SCImagoJR toan gia tri loi ({ten_tep}).")
-        # Loc ra nhung gia tri thieu
         df = df.loc[nam_so.notna()].copy().reset_index(drop=True)
-        # Ep kieu cac gia tri hop le
         df["year"] = nam_so.loc[nam_so.notna()].astype("int64").to_numpy()
 
         # Buoc 3: Chuyen doi cac cot so thap phan dinh dang chau Au (',' -> '.')
@@ -838,7 +711,6 @@ class BoLamSach:
             df["Citations / Doc. (2years)"], ch.ky_hieu_thieu
         )
         tk["kieu_sai"] += loi_sjr + loi_cit
-        # Dem them o sai kieu dau phay chau Au o cac cot mo rong 
         for cot_phu in _COT_THAP_PHAN_SJR_MO_RONG:
             if cot_phu in df.columns:
                 _, loi_phu = self.chuyen_so_thap_phan_chau_au(
@@ -846,21 +718,18 @@ class BoLamSach:
                 )
                 tk["kieu_sai"] += loi_phu
 
-        # Dem gia tri thieu o SJR va Citations / Doc. (2years) sau khi ep kieu
         tk["gia_tri_thieu"] += int(sjr_score.isna().sum()) + int(cit_2y.isna().sum())
         df["sjr_score"] = sjr_score
         df["citations_per_doc_2y"] = cit_2y
 
         # Buoc 4: Chuan hoa `SJR Best Quartile` (chi giu cac hang trong cau_hinh.nhom_quartile)
-        tap_quartile = set(ch.nhom_quartile) # {"Q1", "Q2", "Q3", "Q4"}
+        tap_quartile = set(ch.nhom_quartile)
         q_sach: list[str | None] = []
         for gia_tri in df["SJR Best Quartile"]:
-            # Kiem tra gia tri thieu
             if _la_thieu_don(gia_tri):
                 tk["gia_tri_thieu"] += 1
                 q_sach.append(None)
                 continue
-            # Cat khoang trong, doi in hoa
             chuoi_goc = str(gia_tri)
             chuoi_chuan = chuoi_goc.strip().upper()
             if chuoi_chuan in tap_quartile:
@@ -868,7 +737,7 @@ class BoLamSach:
                     tk["danh_muc_chuan_hoa"] += 1
                 q_sach.append(chuoi_chuan)
             else:
-                # Ky hieu "-" hoac gia tri ngoai Q1->Q4 duoc chuyen thanh None
+                # Ky hieu "-" hoac gia tri ngoai Q1-Q4 duoc chuyen thanh None
                 tk["gia_tri_thieu"] += 1
                 q_sach.append(None)
         df["quartile"] = pd.Series(q_sach, index=df.index, dtype="object")
@@ -884,7 +753,6 @@ class BoLamSach:
         df["is_open_access"] = oa_bool
         df["is_oa_diamond"] = oad_bool
 
-        # Chuan bi cot sjr_source_id de khu trung SJR (Neu co)
         co_source_id = "Sourceid" in df.columns
         if co_source_id:
             df["sjr_source_id"] = pd.to_numeric(
@@ -894,33 +762,25 @@ class BoLamSach:
         # Buoc 6: Tach nhieu ma ISSN trong cung 1 o va dem khuyet tat
         danh_sach_tach: list[list[str]] = []
         for gia_tri in df["Issn"]:
-            # Kiem tra gia tri thieu
             if _la_thieu_don(gia_tri):
                 tk["gia_tri_thieu"] += 1
                 danh_sach_tach.append([])
                 continue
-            # Thuc hien tach cac ma
             chuoi_goc = str(gia_tri)
             cac_phan = chuoi_goc.split(",")
             cac_ma_hop_le: list[str] = []
             for phan in cac_phan:
-                # Chuan hoa tung ma
                 ma = self.chuan_hoa_issn(phan, ch.ky_hieu_thieu)
                 if ma is not None:
                     cac_ma_hop_le.append(ma)
 
             if not cac_ma_hop_le:
-                # Truong hop Issn la "-" hoac toan ky hieu thieu
                 tk["gia_tri_thieu"] += 1
             elif len(cac_ma_hop_le) > 1 or chuoi_goc != cac_ma_hop_le[0]:
-                # Ghi nhan da tach ma ISSN thanh cong
                 tk["danh_muc_chuan_hoa"] += 1
-            # Khu trung trong cung 1 dong, lap lai cung 1 ma Issn
-            # Giong set nhung van giu nguyen thu tu ban dau cua cac ma
             danh_sach_tach.append(list(dict.fromkeys(cac_ma_hop_le)))
 
         df["issn_key"] = danh_sach_tach
-        # Chon danh sach cot can giu truoc khi bung ra thanh cac hang
         cot_giu = [
             "issn_key",
             "year",
@@ -933,9 +793,7 @@ class BoLamSach:
         if co_source_id:
             cot_giu.append("sjr_source_id")
 
-        # Bung cot "issn_key" nhan moi dong thanh nhieu dong tuong ung tung ma ISSN hop le
         df_bung = df[cot_giu].explode("issn_key", ignore_index=True)
-        # Loai bo cac dong khong co ma ISSN hop le
         df_bung = df_bung.dropna(subset=["issn_key"]).reset_index(drop=True)
         if df_bung.empty:
             raise LoiDuLieu(
@@ -943,18 +801,13 @@ class BoLamSach:
             )
 
         # Buoc 7: Sap xep va khu trung khoa (issn_key, year)
-        # Khoa (issn_key, year) xac dinh duy nhat.
-        # Quy tac: cung (issn_key, year) -> uu tien sjr_score cao nhat (NaN xep cuoi)
-        # Neu sjr_score bang nhau thi uu tien sjr_source_id nho nhat.
+        # Uu tien sjr_score cao nhat (NaN xep cuoi); neu bang nhau uu tien sjr_source_id nho nhat.
         cot_sap_xep = ["issn_key", "year", "sjr_score"]
-        # True: tang dan, False: giam dan
         chieu_tang = [True, True, False]
         if co_source_id:
             cot_sap_xep.append("sjr_source_id")
             chieu_tang.append(True)
 
-        # kind="mergesort" la thuat toan sap xep on dinh
-        # Neu hai dong co cung gia tri o 1 cot thi thu tu ban dau duoc giu nguyen.
         df_bung = df_bung.sort_values(
             by=cot_sap_xep,
             ascending=chieu_tang,
@@ -968,7 +821,6 @@ class BoLamSach:
         so_trung_khoa_sjr = so_sau_bung - len(df_sjr_sach)
         tk["ban_ghi_trung"] += so_trung_khoa_sjr
 
-        # Kiem tra khoa (issn_key, year) bat buoc phai duy nhat
         if df_sjr_sach.duplicated(subset=["issn_key", "year"]).any():
             raise LoiKhopKhoaError(
                 "Bang SCImagoJR sach van ton tai khoa (issn_key, year) trung lap."
@@ -1011,14 +863,11 @@ class BoLamSach:
             )
 
         so_bai_goc = len(df_oa_sach)
-        # Danh sach cac cot thuoc tinh lay tu bang SJR (khong gom 2 cot khoa)
         cot_thuoc_tinh_sjr = [
             c for c in df_sjr_sach.columns if c not in ("issn_key", "year")
         ]
 
         # VONG 1: Left-merge theo (issn_l_key, year) voi validate="many_to_one"
-        # validate="many_to_one" ep pandas kiem tra bang phai duy nhat 1 khoa/dong (chong nhan doi)
-        # how="left" giu nguyen so bai bao
         df_ghep = df_oa_sach.merge(
             df_sjr_sach,
             left_on=["issn_l_key", "year"],
@@ -1028,17 +877,14 @@ class BoLamSach:
             indicator="_trang_thai_v1",
         )
 
-        # Kiem tra bat bien so dong ngay sau 'Vong 1'
         if len(df_ghep) != so_bai_goc:
             raise LoiKhopKhoaError(
                 f"Phep ghep Vong 1 lam thay doi so dong: truoc={so_bai_goc}, sau={len(df_ghep)}."
             )
 
-        # Kiem tra cac dong da ghep thanh cong o 'Vong 1'
         khop_v1 = df_ghep["_trang_thai_v1"] == "both"
         so_khop_v1 = int(khop_v1.sum())
 
-        # Ghi nhan ma ISSN da khop va so vong khop (1 = vong 1, 2 = vong 2, 0 = khong khop)
         df_ghep["matched_issn_key"] = pd.Series(
             np.where(khop_v1, df_ghep["issn_l_key"], None),
             index=df_ghep.index,
@@ -1049,24 +895,19 @@ class BoLamSach:
             index=df_ghep.index,
             dtype="int64",
         )
-        # Xoa cot phu sinh ra tu merge truoc khi buoc sang 'Vong 2'
         df_ghep = df_ghep.drop(columns=["issn_key", "_trang_thai_v1"])
 
-        # VONG 2: Ghep cac bai chua khop Vong 1 bang mang `_issn_du_phong`
+        # VONG 2: Ghep du phong cho cac bai chua khop Vong 1 bang mang `_issn_du_phong`
         so_khop_v2 = 0
         if "_issn_du_phong" in df_ghep.columns:
-            # Tao tap hop cac cap (issn_key, year) cua SCImagoJR de tra cuu
             tap_khoa_sjr: set[tuple[str, int]] = set(
                 zip(df_sjr_sach["issn_key"], df_sjr_sach["year"])
             )
-            # Cac dong chua ghep duoc o 'Vong 1'
             chi_muc_chua_khop = df_ghep.index[~khop_v1]
             ban_ghi_cuu: list[dict[str, Any]] = []
 
             for idx in chi_muc_chua_khop:
-                # Lay danh sach cac ma du phong
                 ds_du_phong = df_ghep.at[idx, "_issn_du_phong"]
-                # Bo qua truong hop loi
                 if not isinstance(ds_du_phong, list) or not ds_du_phong:
                     continue
                 nam_bai = int(df_ghep.at[idx, "year"])
@@ -1091,16 +932,13 @@ class BoLamSach:
                 )
                 so_khop_v2 = len(df_cuu)
                 chi_muc_cuu = df_cuu["_idx_goc"].to_numpy()
-                # Dien lai cac cot thuoc tinh SJR cho cac dong duoc cuu thanh cong o Vong 2
                 for cot in cot_thuoc_tinh_sjr:
-                    # Thay the tung o NaN 
                     df_ghep.loc[chi_muc_cuu, cot] = df_cuu[cot].to_numpy()
                 df_ghep.loc[chi_muc_cuu, "matched_issn_key"] = (
                     df_cuu["issn_key"].to_numpy()
                 )
                 df_ghep.loc[chi_muc_cuu, "match_round"] = 2
 
-        # Kiem tra bat bien so dong lan cuoi sau ca 2 vong ghep
         if len(df_ghep) != so_bai_goc:
             raise LoiKhopKhoaError(
                 f"Phep ghep 2 vong lam thay doi so dong: truoc={so_bai_goc}, sau={len(df_ghep)}."
@@ -1135,16 +973,13 @@ class BoLamSach:
             ThieuCotError: Khi thieu cot bat buoc de phan nhom.
         """
         ch = self._cau_hinh
-        # Tien kiem tra va tao ban sao tranh lam hong du lieu
         BoNapDuLieu.kiem_tra_cot_bat_buoc(df_da_ghep, ("quartile", "source_type"))
         df = df_da_ghep.copy()
 
-        # Cac dieu kien phan nhom theo dung thu tu uu tien
         co_quartile = df["quartile"].isin(ch.nhom_quartile)
         la_journal = df["source_type"] == ch.nguon_journal
         la_independence = df["source_type"].isin(ch.nguon_independence)
 
-        # np.select danh gia tung dieu kien tu tren xuong, khop dau tien la dung
         df["nhom_phan_hang"] = pd.Series(
             np.select(
                 [co_quartile, la_journal, la_independence],
@@ -1155,11 +990,9 @@ class BoLamSach:
             dtype="object",
         )
 
-        # Loai bo cot tam `_issn_du_phong` (chua kieu list)
         if "_issn_du_phong" in df.columns:
             df = df.drop(columns=["_issn_du_phong"])
 
-        # Sap xep lai thu tu cot gon gang, de doc 
         cot_uu_tien = [c for c in _THU_TU_COT_WORKS_SACH if c in df.columns]
         cot_con_lai = [c for c in df.columns if c not in cot_uu_tien]
         return df[cot_uu_tien + cot_con_lai].copy()
@@ -1273,7 +1106,6 @@ class BoLamSach:
             return df_sjr_sach
 
         df_oa_sach, df_wc, tk_oa = self.lam_sach_openalex(df, ten_tep=ten_tep)
-        # Bo cot tam `_issn_du_phong` de bang gon hon va de so sanh 
         if "_issn_du_phong" in df_oa_sach.columns:
             df_oa_sach = df_oa_sach.drop(columns=["_issn_du_phong"])
         self._thong_ke = tk_oa
