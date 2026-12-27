@@ -145,12 +145,10 @@ class BoVeBieuDo:
         fig, ax = self._plt().subplots(figsize=(8, 4.5))
         nhan = [self.dinh_dang_nhan_pham_vi(str(v), self._cau_hinh.nhan_ky) for v in b1["pham_vi"]]
         x, rong = np.arange(len(nhan)), 0.36
-        # nap data vao mang
         raw_v = b1["lift_raw_pct"].to_numpy(dtype=float)
         adj_v = b1["lift_adjusted_pct"].to_numpy(dtype=float)
         sh_v = b1["ty_trong_mac_tap_chi_pct"].to_numpy(dtype=float)
 
-        # ve cac cot
         b_raw = ax.bar(
             x - rong / 2, raw_v, width=rong, color="#2E86C1",
             label="Mức vượt trội thô (chưa khử nhiễu)",
@@ -160,7 +158,6 @@ class BoVeBieuDo:
             label="Mức vượt trội sau khử nhiễu (cùng tầng tạp chí–SJR–chủ đề)",
         )
 
-        # dat gioi han truc y tranh qua ngan che chu
         hop_le = np.concatenate([raw_v, adj_v])
         hop_le = hop_le[~np.isnan(hop_le)]
         y_min = float(np.min(hop_le)) if hop_le.size > 0 else 0.0
@@ -172,7 +169,6 @@ class BoVeBieuDo:
         ax.set_xticklabels(nhan, fontsize=9.5)
         ax.set_axisbelow(True)
 
-        # ghi nhan tren moi cot
         for bars, mau in ((b_raw, "#1A5276"), (b_adj, "#935116")):
             for r in bars:
                 h = r.get_height()
@@ -182,7 +178,6 @@ class BoVeBieuDo:
                         ha="center", va="bottom", fontsize=9, fontweight="bold", color=mau,
                     )
 
-        # chu thich mac tap chi
         for idx, (hr, ha_v, sh) in enumerate(zip(raw_v, adj_v, sh_v)):
             if not np.isnan(sh) and not np.isnan(hr):
                 dinh = max(v for v in (hr, ha_v, 0.0) if not np.isnan(v))
@@ -218,37 +213,30 @@ class BoVeBieuDo:
         BoNapDuLieu.kiem_tra_bang(
             b2, ("quartile", "primary_topic_name", "so_bai_domestic", "so_bai_intl", "lift_pct")
         )
-        # tinh n tong so bai
         df = b2.copy()
         df["tong_so_bai"] = df["so_bai_domestic"].fillna(0) + df["so_bai_intl"].fillna(0)
 
-        # viet hoa
         topic_map = self._cau_hinh.nhan_chu_de
         thu_tu_q = list(self._cau_hinh.nhom_quartile)
         thu_tu_topic = list(topic_map.keys())
 
-        # chuyen data ve ma tran
         piv_lift = df.pivot(index="quartile", columns="primary_topic_name", values="lift_pct")
         piv_n = df.pivot(index="quartile", columns="primary_topic_name", values="tong_so_bai")
 
-        # sap xep hang theo Q va cot theo topic_map
         piv_lift = piv_lift.reindex(index=thu_tu_q, columns=thu_tu_topic)
         piv_n = piv_n.reindex(index=thu_tu_q, columns=thu_tu_topic)
 
-        # ve heatmap
         fig, ax = self._plt().subplots(figsize=(9, 5.5))
         data = piv_lift.to_numpy(dtype=float)
         im = ax.imshow(data, cmap="YlGnBu", aspect="auto")
 
-        # thanh mau ben phai
         cbar = fig.colorbar(im, ax=ax, pad=0.03)
         cbar.set_label("Mức vượt trội FWCI trung bình (%)", fontsize=10, labelpad=8)
 
-        # chen nhan vao giua tung o
         vmin, vmax = (0.0, 1.0) if np.all(np.isnan(data)) else (
             float(np.nanmin(data)), float(np.nanmax(data))
         )
-        nguong_mau = vmin + (vmax - vmin) * 0.55  # Ô tối thì chữ trắng, ô sáng thì chữ đen
+        nguong_mau = vmin + (vmax - vmin) * 0.55
 
         for i in range(data.shape[0]):
             for j in range(data.shape[1]):
@@ -259,7 +247,6 @@ class BoVeBieuDo:
                     noi_dung = f"{dau}{val:.1f}%\n(n={int(piv_n.iloc[i, j]):,})"
                     ax.text(j, i, noi_dung, ha="center", va="center", color=mau_chu, fontsize=10)
 
-        # ghi nhan truc x va y
         ax.set_xticks(np.arange(len(thu_tu_topic)))
         ax.set_xticklabels(
             [topic_map[t] for t in thu_tu_topic], fontsize=9.5, rotation=5, ha="right"
@@ -276,7 +263,6 @@ class BoVeBieuDo:
             nhan_x="Nhánh chủ đề AI", don_vi_x="OpenAlex Primary Topic",
             nhan_y="Phân hạng tạp chí SCImagoJR", don_vi_y="Quartile",
         )
-        # tat duong ke vi heatmap khong can
         ax.grid(False)
         return self.luu_hinh(fig, duong_dan)
 
@@ -296,33 +282,28 @@ class BoVeBieuDo:
             b3, ("country_code", "weighted_papers", "fwci_domestic", "fwci_intl",
                  "sjr_median", "Q1_pct")
         )
-        # lay top 15
         top_df = (
             b3.sort_values("weighted_papers", ascending=False)
             .head(self._cau_hinh.top_n)
             .reset_index(drop=True)
         )
-        # tao nhan top 15 truc y
         nhan_y = [
             f"{row['country_code']} ({int(round(row['weighted_papers'])):,})"
             for _, row in top_df.iterrows()
         ]
         y = np.arange(len(top_df))
 
-        # dua data vao mang
         fwci_dom = top_df["fwci_domestic"].to_numpy(dtype=float)
         fwci_intl = top_df["fwci_intl"].to_numpy(dtype=float)
         sjr_med = top_df["sjr_median"].to_numpy(dtype=float)
         q1_pct = top_df["Q1_pct"].to_numpy(dtype=float)
 
         fig, (ax1, ax2) = self._plt().subplots(1, 2, figsize=(13, 6.8), sharey=True)
-        # tieu de chung
         fig.suptitle(
             f"H3. Top {len(top_df)} quốc gia dẫn đầu: FWCI và SJR",
             fontsize=13, fontweight="bold", y=0.98,
         )
 
-        # bieu do so sanh
         h_bar = 0.36
         ax1.barh(
             y - h_bar / 2, fwci_dom, height=h_bar,
@@ -332,7 +313,6 @@ class BoVeBieuDo:
             y + h_bar / 2, fwci_intl, height=h_bar,
             color="#1B4F72", label="FWCI hợp tác quốc tế (k ≥ 2)", zorder=3,
         )
-        # ghi nhan truc y
         ax1.set_yticks(y)
         ax1.set_yticklabels(nhan_y, fontsize=9.5)
         self.dinh_dang_bieu_do(
@@ -341,16 +321,13 @@ class BoVeBieuDo:
             nhan_y="Quốc gia", don_vi_y="ISO-2 & sản lượng quy đổi 1/k",
         )
 
-        # bieu do uy tin
         ax2.barh(y, sjr_med, height=0.56, color="#E67E22", label="Điểm SJR trung vị", zorder=3)
-        # ghi nhan ben phai
         for idx, (sjr, q1) in enumerate(zip(sjr_med, q1_pct)):
             if not np.isnan(sjr):
                 ax2.text(
                     sjr + 0.02, y[idx], f"{sjr:.2f} (Q1: {int(round(q1))}%)",
                     ha="left", va="center", fontsize=8.8, color="black",
                 )
-        # dat gioi han truc x
         co_sjr = len(sjr_med) > 0 and not np.all(np.isnan(sjr_med))
         sjr_max = float(np.nanmax(sjr_med)) if co_sjr else 1.0
         ax2.set_xlim(0, sjr_max * 1.45)
@@ -378,7 +355,6 @@ class BoVeBieuDo:
             b4, ("year", "total_works", "intl_collab_pct", "Q1_pct", "Q2_pct", "Q3_pct",
                  "Q4_pct", "No_Rank_pct", "Independence_pct", "Unknown_pct")
         )
-        # hai bieu do bo cuc doc
         fig, (ax1, ax2) = self._plt().subplots(
             2, 1, figsize=(11, 7.2), sharex=True,
             gridspec_kw={"height_ratios": [2, 1], "hspace": 0.25},
@@ -394,7 +370,6 @@ class BoVeBieuDo:
             fontsize=13, fontweight="bold", y=0.97,
         )
 
-        # bieu do co cau 7 nhom
         nhom_7 = [
             (f"{nhom}_pct", nhom, self._cau_hinh.mau_nhom.get(nhom, self._cau_hinh.mau_mac_dinh))
             for nhom in self._cau_hinh.nhom_phan_hang
@@ -405,7 +380,6 @@ class BoVeBieuDo:
             ax1.bar(x, vals, width=0.62, bottom=bottom, color=mau, label=nhan, zorder=3)
             bottom += vals
 
-        # ghi nhan tren dinh cot
         for idx, n_val in enumerate(totals):
             if not np.isnan(n_val):
                 ax1.text(
@@ -416,22 +390,18 @@ class BoVeBieuDo:
             ax1, tieu_de="Cơ cấu 7 nhóm kênh xuất bản AI theo năm (tổng = 100%)",
             nhan_x="Năm xuất bản", don_vi_x=None, nhan_y="Tỷ trọng bài báo", don_vi_y="%",
         )
-        # dat gioi han truc y tranh de chu
         ax1.set_ylim(0, 113)
         ax1.grid(False, axis="x")
         ax1.grid(True, axis="y", linestyle="--", alpha=0.5, zorder=0)
         ax1.set_axisbelow(True)
-        # tao chu thich nam gon giua 2 bieu do
         ax1.legend(
             loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=7, frameon=False, fontsize=9
         )
 
-        # bieu do ty le hop tac
         ax2.plot(
             x, intl_pct, color="#C0392B", linewidth=2.2,
             marker="o", markersize=6.5, label="Tỷ lệ bài hợp tác quốc tế (k ≥ 2)", zorder=3,
         )
-        # ghi gia tri tai cac diem moc
         for idx, val in enumerate(intl_pct):
             if not np.isnan(val):
                 ax2.text(
@@ -442,10 +412,8 @@ class BoVeBieuDo:
             ax2, tieu_de="", nhan_x="Năm xuất bản", don_vi_x="",
             nhan_y="Tỷ lệ hợp tác quốc tế", don_vi_y="%",
         )
-        # ghi nhan truc x
         ax2.set_xticks(x)
         ax2.set_xticklabels([str(yr) for yr in years], fontsize=10)
-        # dat gioi han truc y tranh de chu
         co_intl = len(intl_pct) > 0 and not np.all(np.isnan(intl_pct))
         max_intl = float(np.nanmax(intl_pct)) if co_intl else 20.0
         ax2.set_ylim(0, max(26.0, max_intl * 1.25))
