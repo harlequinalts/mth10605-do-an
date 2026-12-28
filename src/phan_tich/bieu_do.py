@@ -117,7 +117,7 @@ class BoVeBieuDo:
         """
         duong_dan.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(
-            duong_dan, dpi=self._cau_hinh.dpi, bbox_inches="tight", facecolor="white"
+            duong_dan, dpi=self.dpi, bbox_inches="tight", facecolor="white"
         )
         self._plt().close(fig)
         return duong_dan
