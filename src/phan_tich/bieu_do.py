@@ -211,6 +211,7 @@ class BoVeBieuDo:
             for r in bars:
                 h = r.get_height()
                 if not np.isnan(h):
+                    y_txt = h + span + 0.018 if h >= 0 else h - span * 0.018
                     ax.text(
                         r.get_x() + r.get_width() / 2,
                         h + span * 0.018,
