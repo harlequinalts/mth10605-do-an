@@ -22,6 +22,15 @@ class BoVeBieuDo:
     """
 
     def __init__(self, cau_hinh: CauHinh | None = None) -> None:
+        """Khoi tao bo ve bieu do (quan he chua voi CauHinh).
+
+        Tham so:
+            cau_hinh: Doi tuong CauHinh tuy chon (mac dinh doc tu cau_hinh.yaml).
+        Tra ve:
+            Khong.
+        Ngoai le:
+            CauHinhKhongHopLeError khi tep cau hinh mac dinh khong hop le.
+        """
         self._cau_hinh = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
 
     @property

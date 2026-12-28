@@ -179,7 +179,7 @@ mth10605-do-an/
 | `CauHinh` | `src/phan_tich/cau_hinh.py` | Đọc, kiểm định toàn bộ đường dẫn, cột, ngưỡng phân tích, nhãn/màu biểu đồ và hạt giống tái lập từ `cau_hinh.yaml`. |
 | `NapOpenAlex` | `src/phan_tich/nap.py` | Lớp con của `BoNapDuLieu` đọc và chuẩn hóa sơ bộ một tệp hoặc thư mục tệp JSON OpenAlex. |
 | `NapSjr` | `src/phan_tich/nap.py` | Lớp con của `BoNapDuLieu` đọc CSV SCImagoJR, loại cột `Publisher.1`, chuẩn hóa `total_docs_year` và gắn cột `year`. |
-| `BoLamSach` | `src/phan_tich/lam_sach.py` | Làm sạch 4 khuyết tật, ghép hai nguồn hai vòng ưu tiên `sjr_score`, phân 7 nhóm kênh và kiểm định trước–sau. |
+| `BoLamSach` | `src/phan_tich/lam_sach.py` | Làm sạch 4 khuyết tật (khử trùng khóa SJR ưu tiên `sjr_score`), ghép hai nguồn hai vòng, phân 7 nhóm kênh và kiểm định trước–sau. |
 | `BoPhanTich` | `src/phan_tich/phan_tich.py` | Tính vector hóa `FWCI`, `JCR_Ratio`, phân vị `SJR`, phân rã khử nhiễu tầng (Kitagawa đối xứng) và xuất bốn bảng `b1..b4`. |
 | `BoVeBieuDo` | `src/phan_tich/bieu_do.py` | Dựng và xuất bốn biểu đồ PNG chuẩn trình bày (`>= 150 dpi`, backend `Agg`) từ bốn bảng kết quả `b1..b4`. |
 
@@ -192,7 +192,7 @@ Tổng hợp thống kê từ `ket_qua/tom_tat.json` (`thong_ke_lam_sach`): `gia
 | **Giá trị thiếu (`120.825` mục)**: `18.333` bài thiếu quốc gia, `10.297` thiếu `issn_l`, `3.567` thiếu `source_type` (OpenAlex); `45.946` dòng `Quartile == "-"`, `28.457` thiếu `SJR`, `14.225` thiếu `Issn` (SCImago). | Giữ toàn bộ `50.835` bài trong `works_sach`, gắn 7 nhãn kênh không chồng lấn (ưu tiên `Q1–Q4` -> `Independence` -> `No_Rank` -> `Unknown`), đặt `is_intl_collab = <NA>` khi `k = 0`; loại `18.333` bài thiếu quốc gia khi dựng `work_country_sach` (`41.034` dòng). | Xóa bài thiếu quốc gia khỏi `works_sach` sẽ làm lệch mẫu số chuẩn hóa `FWCI` theo `(topic, year)` và bóp méo cơ cấu kênh `b4`; đặt `<NA>` khi `k = 0` ngăn gộp nhầm bài thiếu quốc gia vào nhóm nội địa (`k = 1`); ưu tiên `Independence` trước `Quartile == "-"` giữ đúng bản chất kênh hội nghị/sách chuỗi (như NeurIPS, VLDB). |
 | **Bản ghi trùng (`48.294` mục)**: `48.288` cặp đồng tác giả cùng quốc gia trong cùng bài OpenAlex; cột `Publisher` lặp 2 lần ở header SCImago; `6` cặp `(issn_key, year)` trùng sau khi bung đa ISSN. | Khử trùng tập quốc gia duy nhất theo từng bài và phân bổ trọng số `1/k`; bỏ cột `Publisher.1` ở `NapSjr`; sắp xếp tất định giữ dòng có `sjr_score` cao hơn cho `6` khóa trùng SCImago. | Không khử trùng quốc gia cùng bài sẽ tính sai bài nội địa thành hợp tác quốc tế; không khử `6` khóa trùng bên SCImago sẽ làm phép ghép `many_to_one` nhân bản số dòng bài báo. |
 | **Kiểu dữ liệu sai (`1.094.918` ô)**: `50.835` ô `publication_date` dạng chuỗi (OpenAlex) cùng các ô số thập phân dùng dấu phẩy `,` kiểu châu Âu trên 4 cột SCImagoJR (`SJR`, `Citations / Doc. (2years)`, `Ref. / Doc.`, `%Female`). | Đổi `,` thành `.` rồi ép `float64` (giá trị rỗng thành `NaN`); ép `publication_date` sang `datetime64[ns]`. | Bắt buộc có kiểu số thực chuẩn để chia phân vị `SJR` theo hạng phần trăm (`rank(method="average", pct=True)`) và tính `JCR_Ratio` vector hóa bằng NumPy/pandas. |
-| **Danh mục chưa chuẩn hóa (`745.052` mục)**: mã `issn_l` có dấu `-`, `source_type` và mã quốc gia cần chuẩn hóa chữ hoa/thường (OpenAlex); chuỗi đa `Issn` không dấu `-`, cờ `Open Access` / `Open Access Diamond` dạng `"Yes"/"No"`, `SJR Best Quartile` và cột `Total Docs. (<năm>)` đổi tên theo năm (SCImago). | Xóa `-`/khoảng trắng và viết hoa ISSN; ghép vòng 1 theo `issn_l` (`21.523` bài) và vòng 2 theo toàn bộ mảng `issn` chọn `sjr_score` cao nhất (`531` bài); chuẩn hóa `total_docs_year` và kiểu `boolean`. | Ghép trực tiếp không chuẩn hóa định dạng ISSN khiến tỷ lệ khớp gần `0%`; ghép vòng 2 chọn `sjr_score` cao nhất tránh rơi nhầm tạp chí cùng mảng ISSN vào `No_Rank`. |
+| **Danh mục chưa chuẩn hóa (`745.052` mục)**: mã `issn_l` có dấu `-`, `source_type` và mã quốc gia cần chuẩn hóa chữ hoa/thường (OpenAlex); chuỗi đa `Issn` không dấu `-`, cờ `Open Access` / `Open Access Diamond` dạng `"Yes"/"No"`, `SJR Best Quartile` và cột `Total Docs. (<năm>)` đổi tên theo năm (SCImago). | Xóa `-`/khoảng trắng và viết hoa ISSN; ghép vòng 1 theo `issn_l` (`21.523` bài) và vòng 2 theo mã khớp đầu tiên trong mảng `issn` (`531` bài); chuẩn hóa `total_docs_year` và kiểu `boolean`. | Ghép trực tiếp không chuẩn hóa định dạng ISSN khiến tỷ lệ khớp gần `0%`; ghép vòng 2 theo mảng `issn` tránh rơi nhầm tạp chí có nhiều mã ISSN vào `No_Rank`. |
 
 ## Ket qua chinh
 
@@ -212,4 +212,4 @@ Toàn bộ số liệu dưới đây trùng khớp 100% với `ket_qua/tom_tat.j
 - **Phiên bản Python**: `3.10.11`
 - **Thư viện**: theo `requirements.txt`
 - **Seed**: `20262`
-- **Pytest**: `38/38` ca đạt
+- **Pytest**: `41/41` ca đạt
