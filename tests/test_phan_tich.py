@@ -12,7 +12,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from phan_tich.cau_hinh import CauHinh
-from phan_tich.lop_co_so import CauHinhKhongHopLeError, LoiDuLieu
+from phan_tich.lop_co_so import CauHinhKhongHopLeError, LoiDuLieu, ThieuCotError
 from phan_tich.phan_tich import BoPhanTich, tong_hop, tra_loi_cau_hoi
 
 
@@ -174,3 +174,20 @@ def test_tra_loi_cau_hoi_seed_khong_phai_so_nguyen_bao_loi(seed: object) -> None
     object.__setattr__(ch, "seed", seed)
     with pytest.raises(CauHinhKhongHopLeError):
         BoPhanTich(_du_lieu_mau(), cau_hinh=ch)
+
+
+def test_tong_hop_bang_rong_va_thieu_cot() -> None:
+    with pytest.raises(LoiDuLieu):
+        tong_hop(pd.DataFrame(), ["nhom_phan_hang"])
+    with pytest.raises(ThieuCotError, match="cot_khong_ton_tai"):
+        tong_hop(_du_lieu_mau(), ["cot_khong_ton_tai"])
+    with pytest.raises(LoiDuLieu):
+        tong_hop(_du_lieu_mau(), [])
+
+
+def test_tra_loi_cau_hoi_bang_rong_va_thieu_cot() -> None:
+    with pytest.raises(LoiDuLieu):
+        tra_loi_cau_hoi(pd.DataFrame())
+    df_thieu = _du_lieu_mau().drop(columns=["cited_by_count"])
+    with pytest.raises(ThieuCotError, match="cited_by_count"):
+        tra_loi_cau_hoi(df_thieu)
