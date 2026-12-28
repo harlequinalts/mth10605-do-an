@@ -22,15 +22,6 @@ class BoVeBieuDo:
     """
 
     def __init__(self, cau_hinh: CauHinh | None = None) -> None:
-        """Khoi tao bo ve bieu do (quan he chua voi CauHinh).
-
-        Tham so:
-            cau_hinh: Doi tuong CauHinh tuy chon (mac dinh doc tu cau_hinh.yaml).
-        Tra ve:
-            Khong.
-        Ngoai le:
-            CauHinhKhongHopLeError khi tep cau hinh mac dinh khong hop le.
-        """
         self._cau_hinh = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
 
     @property
@@ -78,7 +69,7 @@ class BoVeBieuDo:
         size_tieu_de: int = 11,
         size_nhan: int = 10,
     ) -> None:
-        """Dinh dang tieu de, nhan truc, luoi va chu thich cho mot truc matplotlib.
+        """Dinh dang tieu de, nhan truc, luoi va chu thich cho mot truc bieu do matplotlib.
 
         Tham so:
             ax: Doi tuong Axes cua matplotlib can dinh dang.
@@ -116,9 +107,7 @@ class BoVeBieuDo:
             OSError neu khong the tao thu muc hoac ghi tep.
         """
         duong_dan.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(
-            duong_dan, dpi=self._cau_hinh.dpi, bbox_inches="tight", facecolor="white"
-        )
+        fig.savefig(duong_dan, dpi=self.dpi, bbox_inches="tight", facecolor="white")
         self._plt().close(fig)
         return duong_dan
 
@@ -144,11 +133,9 @@ class BoVeBieuDo:
             return f"Đối chứng\nbỏ {p[-1]}"
         if s.startswith("ky_") and len(p) >= 4:
             ten_ky = "_".join(p[1:-2])
-            bang_ky = (
-                nhan_ky_map
-                if nhan_ky_map is not None
-                else {"truoc": "Kỳ trước", "sau": "Kỳ sau"}
-            )
+            bang_ky = nhan_ky_map if nhan_ky_map is not None else {
+                "truoc": "Kỳ trước", "sau": "Kỳ sau",
+            }
             nhan_ky = bang_ky.get(ten_ky, f"Kỳ {ten_ky.replace('_', ' ')}")
             return f"{nhan_ky}\n({p[-2]}–{p[-1]})"
         if s.startswith("giai_doan_") and len(p) >= 4:
@@ -156,10 +143,10 @@ class BoVeBieuDo:
         return s.replace("_", " ")
 
     def bieu_do_khu_nhieu_fwci_tong_the(self, b1: pd.DataFrame, duong_dan: Path) -> Path:
-        """Ve bieu do b1 so sanh muc vuot troi FWCI truoc va sau khu nhieu, xuat PNG.
+        """Ve bieu do b1 so sanh muc vuot troi FWCI truoc va sau khu nhieu, xuat ra PNG.
 
         Tham so:
-            b1: Bang ket qua khu nhieu tong the (chua cac cot pham_vi, lift_raw_pct,
+            b1: Bang du lieu ket qua khu nhieu tong the (chua cac cot pham_vi, lift_raw_pct,
                 lift_adjusted_pct, ty_trong_mac_tap_chi_pct).
             duong_dan: Duong dan tep anh PNG dau ra.
         Tra ve:
@@ -168,31 +155,21 @@ class BoVeBieuDo:
             ThieuCotError khi bang b1 thieu cot bat buoc.
         """
         BoNapDuLieu.kiem_tra_bang(
-            b1,
-            ("pham_vi", "lift_raw_pct", "lift_adjusted_pct", "ty_trong_mac_tap_chi_pct"),
+            b1, ("pham_vi", "lift_raw_pct", "lift_adjusted_pct", "ty_trong_mac_tap_chi_pct")
         )
         fig, ax = self._plt().subplots(figsize=(8, 4.5))
-        nhan = [
-            self.dinh_dang_nhan_pham_vi(str(v), self._cau_hinh.nhan_ky)
-            for v in b1["pham_vi"]
-        ]
+        nhan = [self.dinh_dang_nhan_pham_vi(str(v), self._cau_hinh.nhan_ky) for v in b1["pham_vi"]]
         x, rong = np.arange(len(nhan)), 0.36
         raw_v = b1["lift_raw_pct"].to_numpy(dtype=float)
         adj_v = b1["lift_adjusted_pct"].to_numpy(dtype=float)
         sh_v = b1["ty_trong_mac_tap_chi_pct"].to_numpy(dtype=float)
 
         b_raw = ax.bar(
-            x - rong / 2,
-            raw_v,
-            width=rong,
-            color="#2E86C1",
+            x - rong / 2, raw_v, width=rong, color="#2E86C1",
             label="Mức vượt trội thô (chưa khử nhiễu)",
         )
         b_adj = ax.bar(
-            x + rong / 2,
-            adj_v,
-            width=rong,
-            color="#E67E22",
+            x + rong / 2, adj_v, width=rong, color="#E67E22",
             label="Mức vượt trội sau khử nhiễu (cùng tầng tạp chí–SJR–chủ đề)",
         )
 
@@ -212,26 +189,16 @@ class BoVeBieuDo:
                 h = r.get_height()
                 if not np.isnan(h):
                     ax.text(
-                        r.get_x() + r.get_width() / 2,
-                        h + span * 0.018,
-                        f"{h:+.1f}%",
-                        ha="center",
-                        va="bottom",
-                        fontsize=9,
-                        fontweight="bold",
-                        color=mau,
+                        r.get_x() + r.get_width() / 2, h + span * 0.018, f"+{h:.1f}%",
+                        ha="center", va="bottom", fontsize=9, fontweight="bold", color=mau,
                     )
 
         for idx, (hr, ha_v, sh) in enumerate(zip(raw_v, adj_v, sh_v)):
             if not np.isnan(sh) and not np.isnan(hr):
                 dinh = max(v for v in (hr, ha_v, 0.0) if not np.isnan(v))
                 ax.text(
-                    x[idx],
-                    dinh + span * 0.085,
-                    f"Mác tạp chí: {sh:.1f}%",
-                    ha="center",
-                    va="bottom",
-                    fontsize=8.5,
+                    x[idx], dinh + span * 0.085, f"Mác tạp chí: {sh:.1f}%",
+                    ha="center", va="bottom", fontsize=8.5,
                     bbox={"boxstyle": "round,pad=0.25", "fc": "#FEF9E7", "ec": "#D4AC0D"},
                 )
 
@@ -241,19 +208,17 @@ class BoVeBieuDo:
                 "Mức vượt trội FWCI của bài hợp tác quốc tế so với bài nội địa "
                 "trước và sau khi khử ảnh hưởng uy tín tạp chí (SJR)"
             ),
-            nhan_x="Phạm vi phân tích và kiểm chứng độ nhạy",
-            don_vi_x=None,
-            nhan_y="Mức vượt trội FWCI trung bình",
-            don_vi_y="%",
+            nhan_x="Phạm vi phân tích và kiểm chứng độ nhạy", don_vi_x=None,
+            nhan_y="Mức vượt trội FWCI trung bình", don_vi_y="%",
         )
         return self.luu_hinh(fig, duong_dan)
 
     def bieu_do_fwci_theo_quartile_topic(self, b2: pd.DataFrame, duong_dan: Path) -> Path:
-        """Ve heatmap phan hoa loi the trich dan FWCI theo Quartile va chu de AI.
+        """Ve bieu do nhiet (heatmap) phan hoa loi the trich dan FWCI theo Quartile va chu de AI.
 
         Tham so:
-            b2: Bang du lieu phan theo quartile va primary_topic_name (gom cac cot
-                quartile, primary_topic_name, so_bai_domestic, so_bai_intl, lift_pct).
+            b2: Bang du lieu phan theo quartile va primary_topic_name (gom cac cot quartile,
+                primary_topic_name, so_bai_domestic, so_bai_intl, lift_pct).
             duong_dan: Duong dan tep anh PNG dau ra.
         Tra ve:
             Duong dan Path cua tep hinh PNG da xuat.
@@ -261,8 +226,7 @@ class BoVeBieuDo:
             ThieuCotError khi bang b2 thieu cot bat buoc.
         """
         BoNapDuLieu.kiem_tra_bang(
-            b2,
-            ("quartile", "primary_topic_name", "so_bai_domestic", "so_bai_intl", "lift_pct"),
+            b2, ("quartile", "primary_topic_name", "so_bai_domestic", "so_bai_intl", "lift_pct")
         )
         df = b2.copy()
         df["tong_so_bai"] = df["so_bai_domestic"].fillna(0) + df["so_bai_intl"].fillna(0)
@@ -274,12 +238,8 @@ class BoVeBieuDo:
             t for t in topic_co if t not in topic_map
         ]
 
-        piv_lift = df.pivot(
-            index="quartile", columns="primary_topic_name", values="lift_pct"
-        )
-        piv_n = df.pivot(
-            index="quartile", columns="primary_topic_name", values="tong_so_bai"
-        )
+        piv_lift = df.pivot(index="quartile", columns="primary_topic_name", values="lift_pct")
+        piv_n = df.pivot(index="quartile", columns="primary_topic_name", values="tong_so_bai")
 
         piv_lift = piv_lift.reindex(index=thu_tu_q, columns=thu_tu_topic)
         piv_n = piv_n.reindex(index=thu_tu_q, columns=thu_tu_topic)
@@ -291,10 +251,8 @@ class BoVeBieuDo:
         cbar = fig.colorbar(im, ax=ax, pad=0.03)
         cbar.set_label("Mức vượt trội FWCI trung bình (%)", fontsize=10, labelpad=8)
 
-        vmin, vmax = (
-            (0.0, 1.0)
-            if np.all(np.isnan(data))
-            else (float(np.nanmin(data)), float(np.nanmax(data)))
+        vmin, vmax = (0.0, 1.0) if np.all(np.isnan(data)) else (
+            float(np.nanmin(data)), float(np.nanmax(data))
         )
         nguong_mau = vmin + (vmax - vmin) * 0.55
 
@@ -305,16 +263,12 @@ class BoVeBieuDo:
                     dau = "+" if val > 0 else ""
                     mau_chu = "white" if val > nguong_mau else "black"
                     noi_dung = f"{dau}{val:.1f}%\n(n={int(piv_n.iloc[i, j]):,})"
-                    ax.text(
-                        j, i, noi_dung, ha="center", va="center", color=mau_chu, fontsize=10
-                    )
+                    ax.text(j, i, noi_dung, ha="center", va="center", color=mau_chu, fontsize=10)
 
         ax.set_xticks(np.arange(len(thu_tu_topic)))
         ax.set_xticklabels(
             [self._ngat_dong(topic_map.get(t, t)) for t in thu_tu_topic],
-            fontsize=9.5,
-            rotation=0,
-            ha="center",
+            fontsize=9.5, rotation=0, ha="center",
         )
         ax.set_yticks(np.arange(len(thu_tu_q)))
         ax.set_yticklabels(thu_tu_q, fontsize=10, fontweight="bold")
@@ -325,21 +279,17 @@ class BoVeBieuDo:
                 "Phân hóa lợi thế trích dẫn FWCI (%) của hợp tác quốc tế "
                 "trên ma trận Phân hạng tạp chí (Q1 - Q4) x Nhánh chủ đề AI"
             ),
-            nhan_x="Nhánh chủ đề AI",
-            don_vi_x="OpenAlex Primary Topic",
-            nhan_y="Phân hạng tạp chí SCImagoJR",
-            don_vi_y="Quartile",
+            nhan_x="Nhánh chủ đề AI", don_vi_x="OpenAlex Primary Topic",
+            nhan_y="Phân hạng tạp chí SCImagoJR", don_vi_y="Quartile",
         )
         ax.grid(False)
         return self.luu_hinh(fig, duong_dan)
 
-    def bieu_do_quoc_gia_hop_tac_va_fwci(
-        self, b3: pd.DataFrame, duong_dan: Path
-    ) -> Path:
-        """Ve bieu do b3 so sanh FWCI va diem SJR cua top quoc gia dan dau, xuat PNG.
+    def bieu_do_quoc_gia_hop_tac_va_fwci(self, b3: pd.DataFrame, duong_dan: Path) -> Path:
+        """Ve bieu do b3 so sanh FWCI va diem SJR cua top quoc gia dan dau, xuat ra PNG.
 
         Tham so:
-            b3: Bang thong ke theo quoc gia (gom cac cot country_code, weighted_papers,
+            b3: Bang du lieu thong ke theo quoc gia (gom cac cot country_code, weighted_papers,
                 fwci_domestic, fwci_intl, sjr_median, Q1_pct).
             duong_dan: Duong dan tep anh PNG dau ra.
         Tra ve:
@@ -348,15 +298,8 @@ class BoVeBieuDo:
             ThieuCotError khi bang b3 thieu cot bat buoc.
         """
         BoNapDuLieu.kiem_tra_bang(
-            b3,
-            (
-                "country_code",
-                "weighted_papers",
-                "fwci_domestic",
-                "fwci_intl",
-                "sjr_median",
-                "Q1_pct",
-            ),
+            b3, ("country_code", "weighted_papers", "fwci_domestic", "fwci_intl",
+                 "sjr_median", "Q1_pct")
         )
         top_df = (
             b3.sort_values("weighted_papers", ascending=False)
@@ -377,81 +320,54 @@ class BoVeBieuDo:
         fig, (ax1, ax2) = self._plt().subplots(1, 2, figsize=(13, 6.8), sharey=True)
         fig.suptitle(
             f"H3. Top {len(top_df)} quốc gia dẫn đầu: FWCI và SJR",
-            fontsize=13,
-            fontweight="bold",
-            y=0.98,
+            fontsize=13, fontweight="bold", y=0.98,
         )
 
         h_bar = 0.36
         ax1.barh(
-            y - h_bar / 2,
-            fwci_dom,
-            height=h_bar,
-            color="#5DADE2",
-            label="FWCI nội địa (k = 1)",
-            zorder=3,
+            y - h_bar / 2, fwci_dom, height=h_bar,
+            color="#5DADE2", label="FWCI nội địa (k = 1)", zorder=3,
         )
         ax1.barh(
-            y + h_bar / 2,
-            fwci_intl,
-            height=h_bar,
-            color="#1B4F72",
-            label="FWCI hợp tác quốc tế (k ≥ 2)",
-            zorder=3,
+            y + h_bar / 2, fwci_intl, height=h_bar,
+            color="#1B4F72", label="FWCI hợp tác quốc tế (k ≥ 2)", zorder=3,
         )
         ax1.set_yticks(y)
         ax1.set_yticklabels(nhan_y, fontsize=9.5)
         self.dinh_dang_bieu_do(
-            ax1,
-            tieu_de="So sánh FWCI: Nội địa với Hợp tác quốc tế",
-            nhan_x="FWCI trung bình",
-            don_vi_x="đơn vị chuẩn hóa, chuẩn = 1,0",
-            nhan_y="Quốc gia",
-            don_vi_y="ISO-2 & sản lượng quy đổi 1/k",
+            ax1, tieu_de="So sánh FWCI: Nội địa với Hợp tác quốc tế",
+            nhan_x="FWCI trung bình", don_vi_x="đơn vị chuẩn hóa, chuẩn = 1,0",
+            nhan_y="Quốc gia", don_vi_y="ISO-2 & sản lượng quy đổi 1/k",
         )
         ax1.invert_yaxis()
         ax1.legend(
-            loc="upper center",
-            bbox_to_anchor=(0.5, -0.14),
-            ncol=2,
-            frameon=False,
-            fontsize=9,
+            loc="upper center", bbox_to_anchor=(0.5, -0.14),
+            ncol=2, frameon=False, fontsize=9,
         )
 
-        ax2.barh(
-            y, sjr_med, height=0.56, color="#E67E22", label="Điểm SJR trung vị", zorder=3
-        )
+        ax2.barh(y, sjr_med, height=0.56, color="#E67E22", label="Điểm SJR trung vị", zorder=3)
         for idx, (sjr, q1) in enumerate(zip(sjr_med, q1_pct)):
             if not np.isnan(sjr):
                 ax2.text(
-                    sjr + 0.02,
-                    y[idx],
-                    f"{sjr:.2f} (Q1: {int(round(q1))}%)",
-                    ha="left",
-                    va="center",
-                    fontsize=8.8,
-                    color="black",
+                    sjr + 0.02, y[idx], f"{sjr:.2f} (Q1: {int(round(q1))}%)",
+                    ha="left", va="center", fontsize=8.8, color="black",
                 )
         co_sjr = len(sjr_med) > 0 and not np.all(np.isnan(sjr_med))
         sjr_max = float(np.nanmax(sjr_med)) if co_sjr else 1.0
         ax2.set_xlim(0, sjr_max * 1.45)
         self.dinh_dang_bieu_do(
-            ax2,
-            tieu_de="Uy tín tạp chí (SJR trung vị & tỷ lệ Q1)",
-            nhan_x="Điểm SJR trung vị",
-            don_vi_x="chỉ số SCImago",
-            nhan_y="",
-            don_vi_y="",
+            ax2, tieu_de="Uy tín tạp chí (SJR trung vị & tỷ lệ Q1)",
+            nhan_x="Điểm SJR trung vị", don_vi_x="chỉ số SCImago", nhan_y="", don_vi_y="",
         )
         return self.luu_hinh(fig, duong_dan)
 
     def bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(
         self, b4: pd.DataFrame, duong_dan: Path
     ) -> Path:
-        """Ve bieu do b4 gom co cau nhom kenh cong bo va ty le hop tac quoc te.
+        """Ve bieu do b4 gom co cau cac nhom kenh cong bo va dien bien ty le hop tac quoc te.
 
         Tham so:
-            b4: Bang xu huong theo nam (gom cac cot year, total_works, intl_collab_pct
+            b4: Bang du lieu xu huong theo nam (gom cac cot year, total_works, intl_collab_pct
                 va cac cot ty trong *_pct tuong ung voi nhom_phan_hang trong cau hinh).
             duong_dan: Duong dan tep anh PNG dau ra.
         Tra ve:
@@ -460,14 +376,9 @@ class BoVeBieuDo:
             ThieuCotError khi bang b4 thieu cot bat buoc.
         """
         cot_nhom_pct = tuple(f"{nhom}_pct" for nhom in self._cau_hinh.nhom_phan_hang)
-        BoNapDuLieu.kiem_tra_bang(
-            b4, ("year", "total_works", "intl_collab_pct", *cot_nhom_pct)
-        )
+        BoNapDuLieu.kiem_tra_bang(b4, ("year", "total_works", "intl_collab_pct", *cot_nhom_pct))
         fig, (ax1, ax2) = self._plt().subplots(
-            2,
-            1,
-            figsize=(11, 7.2),
-            sharex=True,
+            2, 1, figsize=(11, 7.2), sharex=True,
             gridspec_kw={"height_ratios": [2, 1], "hspace": 0.25},
         )
         df = b4.sort_values("year").reset_index(drop=True)
@@ -480,17 +391,11 @@ class BoVeBieuDo:
         fig.suptitle(
             f"H4. Diễn biến cơ cấu {so_nhom} nhóm kênh công bố và tỷ lệ hợp tác quốc tế "
             f"({years[0]}–{years[-1]})",
-            fontsize=13,
-            fontweight="bold",
-            y=0.97,
+            fontsize=13, fontweight="bold", y=0.97,
         )
 
         nhom_7 = [
-            (
-                f"{nhom}_pct",
-                nhom,
-                self._cau_hinh.mau_nhom.get(nhom, self._cau_hinh.mau_mac_dinh),
-            )
+            (f"{nhom}_pct", nhom, self._cau_hinh.mau_nhom.get(nhom, self._cau_hinh.mau_mac_dinh))
             for nhom in self._cau_hinh.nhom_phan_hang
         ]
         bottom = np.zeros(len(years))
@@ -502,63 +407,34 @@ class BoVeBieuDo:
         for idx, n_val in enumerate(totals):
             if not np.isnan(n_val):
                 ax1.text(
-                    x[idx],
-                    102,
-                    f"n={int(n_val):,}",
-                    ha="center",
-                    va="bottom",
-                    fontsize=9,
-                    color="#2C3E50",
+                    x[idx], 102, f"n={int(n_val):,}",
+                    ha="center", va="bottom", fontsize=9, color="#2C3E50",
                 )
         self.dinh_dang_bieu_do(
-            ax1,
-            tieu_de=f"Cơ cấu {so_nhom} nhóm kênh xuất bản AI theo năm (tổng = 100%)",
-            nhan_x="",
-            don_vi_x=None,
-            nhan_y="Tỷ trọng bài báo",
-            don_vi_y="%",
+            ax1, tieu_de=f"Cơ cấu {so_nhom} nhóm kênh xuất bản AI theo năm (tổng = 100%)",
+            nhan_x="", don_vi_x=None, nhan_y="Tỷ trọng bài báo", don_vi_y="%",
         )
         ax1.set_ylim(0, 113)
         ax1.grid(False, axis="x")
         ax1.grid(True, axis="y", linestyle="--", alpha=0.5, zorder=0)
         ax1.set_axisbelow(True)
         ax1.legend(
-            loc="upper center",
-            bbox_to_anchor=(0.5, -0.06),
-            ncol=so_nhom,
-            frameon=False,
-            fontsize=9,
+            loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=so_nhom, frameon=False, fontsize=9
         )
 
         ax2.plot(
-            x,
-            intl_pct,
-            color="#C0392B",
-            linewidth=2.2,
-            marker="o",
-            markersize=6.5,
-            label="Tỷ lệ bài hợp tác quốc tế (k ≥ 2)",
-            zorder=3,
+            x, intl_pct, color="#C0392B", linewidth=2.2,
+            marker="o", markersize=6.5, label="Tỷ lệ bài hợp tác quốc tế (k ≥ 2)", zorder=3,
         )
         for idx, val in enumerate(intl_pct):
             if not np.isnan(val):
                 ax2.text(
-                    x[idx],
-                    val + 1.2,
-                    f"{val:.1f}%",
-                    ha="center",
-                    va="bottom",
-                    fontsize=9,
-                    fontweight="bold",
-                    color="#922B21",
+                    x[idx], val + 1.2, f"{val:.1f}%",
+                    ha="center", va="bottom", fontsize=9, fontweight="bold", color="#922B21",
                 )
         self.dinh_dang_bieu_do(
-            ax2,
-            tieu_de="",
-            nhan_x="Năm xuất bản",
-            don_vi_x="",
-            nhan_y="Tỷ lệ hợp tác quốc tế",
-            don_vi_y="%",
+            ax2, tieu_de="", nhan_x="Năm xuất bản", don_vi_x="",
+            nhan_y="Tỷ lệ hợp tác quốc tế", don_vi_y="%",
         )
         ax2.set_xticks(x)
         ax2.set_xticklabels([str(yr) for yr in years], fontsize=10)
@@ -578,7 +454,7 @@ class BoVeBieuDo:
         Tra ve:
             Danh sach duong dan Path cua 4 tep hinh PNG da xuat.
         Ngoai le:
-            KeyError neu thieu khoa trong cac_bang; ThieuCotError neu thieu cot.
+            KeyError neu thieu khoa trong cac_bang; ThieuCotError neu bang thieu cot bat buoc.
         """
         thu_muc = Path(thu_muc_ra)
         thu_muc.mkdir(parents=True, exist_ok=True)
@@ -587,9 +463,7 @@ class BoVeBieuDo:
             self.bieu_do_khu_nhieu_fwci_tong_the(cac_bang["b1"], thu_muc / hinh["h1"]),
             self.bieu_do_fwci_theo_quartile_topic(cac_bang["b2"], thu_muc / hinh["h2"]),
             self.bieu_do_quoc_gia_hop_tac_va_fwci(cac_bang["b3"], thu_muc / hinh["h3"]),
-            self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(
-                cac_bang["b4"], thu_muc / hinh["h4"]
-            ),
+            self.bieu_do_co_cau_7_nhom_va_trung_vi_vuot_chuan(cac_bang["b4"], thu_muc / hinh["h4"]),
         ]
 
     def ve_tu_works(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
