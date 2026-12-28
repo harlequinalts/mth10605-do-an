@@ -17,7 +17,7 @@ class LoiDuLieu(Exception):
     Tham so:
         args: Thong diep mo ta loi du lieu can hien thi.
     Tra ve:
-        Khong (khoi tao doi tuong ngoai le ke thua Exception).
+        Khong.
     Ngoai le:
         Khong.
     """
@@ -29,7 +29,7 @@ class ThieuCotError(LoiDuLieu):
     Tham so:
         args: Thong diep neu ro ngu canh tep va cac cot bi thieu.
     Tra ve:
-        Khong (khoi tao doi tuong ngoai le ke thua LoiDuLieu).
+        Khong.
     Ngoai le:
         Khong.
     """
@@ -41,7 +41,7 @@ class LoiKhopKhoaError(LoiDuLieu):
     Tham so:
         args: Thong diep mo ta nguyen nhan loi khop khoa.
     Tra ve:
-        Khong (khoi tao doi tuong ngoai le ke thua LoiDuLieu).
+        Khong.
     Ngoai le:
         Khong.
     """
@@ -53,7 +53,7 @@ class CauHinhKhongHopLeError(LoiDuLieu):
     Tham so:
         args: Thong diep chi ro khoa hoac mien gia tri cau hinh sai.
     Tra ve:
-        Khong (khoi tao doi tuong ngoai le ke thua LoiDuLieu).
+        Khong.
     Ngoai le:
         Khong.
     """
@@ -65,7 +65,7 @@ class KhongTimThayBangError(LoiDuLieu, KeyError):
     Tham so:
         args: Thong diep chi ro ma bang khong tim thay va danh sach bang co san.
     Tra ve:
-        Khong (khoi tao ngoai le ke thua LoiDuLieu va KeyError).
+        Khong.
     Ngoai le:
         Khong.
     """
@@ -77,7 +77,7 @@ class BoNapDuLieu(ABC):
     Tham so:
         duong_dan: Duong dan toi tep hoac thu muc chua du lieu tho.
     Tra ve:
-        Khong (lop co so truu tuong, khong khoi tao truc tiep).
+        Khong.
     Ngoai le:
         LoiDuLieu khi duong dan dau vao khong ton tai.
     """

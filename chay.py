@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     Tra ve:
         Ma thoat 0 neu thanh cong, 1 neu co loi.
     Ngoai le:
-        Khong de tran traceback ra man hinh (bat gon LoiDuLieu va Exception).
+        Khong de tran traceback ra man hinh (LoiDuLieu, Exception).
     """
     src_dir = Path(__file__).resolve().parent / "src"
     if str(src_dir) not in sys.path:

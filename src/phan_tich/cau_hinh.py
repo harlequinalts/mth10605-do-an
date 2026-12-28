@@ -68,7 +68,7 @@ class CauHinh:
         Cac truong cau hinh du an, duong dan, tep, du lieu, cot, chuan hoa,
         phan tich, bieu do va he thong duoc doc tu tep YAML.
     Tra ve:
-        Doi tuong CauHinh bat bien (frozen dataclass).
+        Doi tuong CauHinh frozen.
     Ngoai le:
         CauHinhKhongHopLeError khi bat ky truong nao thieu hoac sai mien gia tri.
     """
@@ -128,7 +128,7 @@ class CauHinh:
         """Kiem dinh mien gia tri va tinh nhat quan cua toan bo truong cau hinh.
 
         Tham so:
-            Khong (chay tu dong ngay sau __init__ cua dataclass).
+            Khong.
         Tra ve:
             Khong.
         Ngoai le:

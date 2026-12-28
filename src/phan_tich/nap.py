@@ -19,8 +19,8 @@ class NapOpenAlex(BoNapDuLieu):
 
     Tham so:
         duong_dan: Duong dan toi tep JSON hoac thu muc chua cac tep OpenAlex.
-        mau_tep: Mau glob tim tep tuy chon (mac dinh lay tu cau_hinh.yaml).
-        cau_hinh: Doi tuong CauHinh tuy chon (quan he chua has-a).
+        mau_tep: Mau glob tim tep tuy chon.
+        cau_hinh: Doi tuong CauHinh tuy chon.
     Tra ve:
         Doi tuong NapOpenAlex ke thua BoNapDuLieu.
     Ngoai le:
@@ -33,7 +33,7 @@ class NapOpenAlex(BoNapDuLieu):
         mau_tep: str | None = None,
         cau_hinh: CauHinh | None = None,
     ) -> None:
-        """Khoi tao bo nap OpenAlex (quan he chua voi CauHinh).
+        """Khoi tao bo nap OpenAlex.
 
         Tham so:
             duong_dan: Duong dan tep hoac thu muc du lieu OpenAlex.
@@ -103,8 +103,8 @@ class NapSjr(BoNapDuLieu):
 
     Tham so:
         duong_dan: Duong dan toi tep CSV hoac thu muc chua cac tep SCImagoJR.
-        mau_tep: Mau glob tim tep tuy chon (mac dinh lay tu cau_hinh.yaml).
-        cau_hinh: Doi tuong CauHinh tuy chon (quan he chua has-a).
+        mau_tep: Mau glob tim tep tuy chon.
+        cau_hinh: Doi tuong CauHinh tuy chon.
     Tra ve:
         Doi tuong NapSjr ke thua BoNapDuLieu.
     Ngoai le:
@@ -117,7 +117,7 @@ class NapSjr(BoNapDuLieu):
         mau_tep: str | None = None,
         cau_hinh: CauHinh | None = None,
     ) -> None:
-        """Khoi tao bo nap SCImagoJR (quan he chua voi CauHinh).
+        """Khoi tao bo nap SCImagoJR.
 
         Tham so:
             duong_dan: Duong dan tep hoac thu muc du lieu SCImagoJR.
